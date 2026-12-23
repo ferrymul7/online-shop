@@ -57,7 +57,7 @@ async page => {
   await page.getByLabel('Name', { exact: true }).fill('Tan Mei Ling');
   await page.getByLabel('Phone', { exact: true }).fill('12');
   await page.getByLabel('Email', { exact: true }).fill('meiling@');
-  await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('363 East Coast Road');
+  await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('10 Sample Road');
   await page.getByRole('button', { name: 'Place order' }).click();
   await page.locator('#phone-error').waitFor();
   const errs = await page.locator('[id$="-error"]').allInnerTexts();
@@ -71,7 +71,7 @@ async page => {
   await page.getByLabel('Phone', { exact: true }).fill('9123 4567');
   await page.getByLabel('Email', { exact: true }).fill('meiling@example.sg');
   await page.getByLabel('Delivery date', { exact: true }).fill(today);
-  await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('363 East Coast Road, Singapore 428981');
+  await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('10 Sample Road, Singapore 123456');
   await page.getByLabel('Gift message (optional)', { exact: true }).fill('Happy birthday!');
   // 1. Simulated email failure (502): cart and typed values are kept, widget reset
   await page.route('**/api/order', route => route.fulfill({

@@ -60,8 +60,7 @@
 
 .heroPhoto {
   position: relative;
-  aspect-ratio: 703 / 1024;
-  max-height: 520px;
+  aspect-ratio: 1312 / 1199;
   overflow: hidden;
   border-radius: 12px;
 }
@@ -174,9 +173,7 @@
   }
 
   .heroPhoto {
-    max-height: 360px;
-    aspect-ratio: auto;
-    height: 360px;
+    aspect-ratio: 1312 / 1199;
   }
 }
 

@@ -69,7 +69,7 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Role: `ProductPhotos` statement, `s3:GetObject` and `s3:PutObject` on `arn:aws:s3:::372377820193-online-shop/products/*` (no list, no delete).
 
 ### Site pages
-- Text copied from the Wix site on 2026-12-23 into `lib/site-content.ts` (edit there): home welcome and About, About Us, Contact, Testimonials (5), FAQ (4 questions), Store Policies. Instagram `https://www.instagram.com/seven_petals.sg`; location "363 East Coast Road, Infini at East Coast, Singapore".
+- Text copied from the Wix site on 2026-12-23 into `lib/site-content.ts` (edit there): home welcome and About, About Us, Contact, Testimonials (5), FAQ (4 questions), Store Policies. Instagram `https://www.instagram.com/seven_petals.sg`. Online-only shop: no street address is published.
 - Pages: `/` (welcome with photo, bouquets, About, one testimonial, contact), `/about-us`, `/contact` (Contact & support), `/testimonials`, `/faq`, `/store-policies`. Header navigation and a footer with contact details, Instagram and help links on every page.
 - Not copied: the Wix contact and feedback forms (the site stores no messages; email, phone and Instagram instead), the Wix Support template (account log-in, uploads), and Wix stock photos. The shop's own photos are in `public/site/` (static, optimised by the image service; `localPatterns` allows `/site/**` only).
 - Old Wix addresses redirect permanently: `/shop`, `/new-collection` → `/`; `/product-page/:slug` → `/products/:slug`; `/cart-page` → `/cart`; `/support` → `/contact`; `/about` → `/about-us`.

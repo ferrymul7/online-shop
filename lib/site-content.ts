@@ -3,7 +3,7 @@
 
 export const INSTAGRAM_URL = "https://www.instagram.com/seven_petals.sg";
 export const INSTAGRAM_HANDLE = "@seven_petals.sg";
-export const SHOP_LOCATION = "363 East Coast Road, Infini at East Coast, Singapore";
+// Online-only shop: no street address is published.
 
 export const welcome = {
   heading: "Personalized Blooms:",

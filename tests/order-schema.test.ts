@@ -17,7 +17,7 @@ const valid = () => ({
     phone: "9123 4567",
     email: "meiling@example.sg",
     deliveryDate: "2026-12-24",
-    address: "363 East Coast Road, #01-01, Singapore 428981",
+    address: "10 Sample Road, #01-01, Singapore 123456",
     giftMessage: "Happy birthday!",
   },
   items: [{ productId: A, qty: 2 }],
@@ -98,7 +98,7 @@ describe("order request", () => {
   it("needs a valid email and a 6-digit postal code", () => {
     const body = valid();
     body.customer.email = "meiling@";
-    body.customer.address = "363 East Coast Road";
+    body.customer.address = "10 Sample Road";
     const errors = errorsFor(body);
     expect(errors.email).toMatch(/valid email/);
     expect(errors.address).toMatch(/postal code/);

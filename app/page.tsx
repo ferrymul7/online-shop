@@ -46,8 +46,8 @@ export default async function Home() {
         </div>
         <div className={content.heroPhoto}>
           <Image
-            src="/site/at-work.webp"
-            alt="Seven Petals at work"
+            src="/site/flower-cart.webp"
+            alt="Seven Petals flower cart with fresh bouquets"
             fill
             sizes="(max-width: 760px) 100vw, 420px"
             loading="eager"

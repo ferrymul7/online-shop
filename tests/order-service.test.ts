@@ -19,7 +19,7 @@ const order = (overrides: Record<string, unknown> = {}) => ({
     phone: "9123 4567",
     email: "meiling@example.sg",
     deliveryDate: "2026-12-24",
-    address: "363 East Coast Road, Singapore 428981",
+    address: "10 Sample Road, Singapore 123456",
     giftMessage: "Happy birthday!",
   },
   items: [
@@ -150,7 +150,7 @@ describe("handleOrder", () => {
     const { d } = deps({ log: (event, detail) => lines.push(JSON.stringify({ event, ...detail })) });
     await handleOrder(order(), null, d);
     const all = lines.join("\n");
-    for (const secret of ["Tan Mei Ling", "9123", "meiling@", "East Coast", "birthday"]) expect(all).not.toContain(secret);
+    for (const secret of ["Tan Mei Ling", "9123", "meiling@", "Sample Road", "birthday"]) expect(all).not.toContain(secret);
   });
 });
 
@@ -194,15 +194,15 @@ describe("order email", () => {
         phone: "9123 4567",
         email: "meiling@example.sg",
         deliveryDate: "2026-12-24",
-        address: "363 East Coast Road, #01-01\r\nSingapore 428981",
+        address: "10 Sample Road, #01-01\r\nSingapore 123456",
         giftMessage: "",
       },
       lines: [],
       totalCents: 0,
       receivedAt: NOW,
     });
-    expect(email.html).toContain("363 East Coast Road, #01-01<br>Singapore 428981");
-    expect(email.text).toContain("363 East Coast Road, #01-01\r\nSingapore 428981");
+    expect(email.html).toContain("10 Sample Road, #01-01<br>Singapore 123456");
+    expect(email.text).toContain("10 Sample Road, #01-01\r\nSingapore 123456");
   });
 
   it("escapes all HTML special characters", () => {
