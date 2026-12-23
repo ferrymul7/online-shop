@@ -49,7 +49,7 @@
   - [x] 8.1 Private photo bucket `372377820193-online-shop` (temporary, test account). No S3 integration: the role grants access in full mode. Production: create a bucket in the personal account and run `scripts/photos-sync.sh push`.
   - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
   - [x] 8.3 Verify `sevenpetals.shop` in SES (DKIM verified 2026-12-23). Dry-run removed on preview; real order email delivered to the test recipient. Production: verify the owner inbox (or leave the sandbox) and allow its identity in the production role.
-  - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
+  - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment. Preview set and deployed; the secret is valid and the route refuses test and made-up tokens. Blocked: the widget answers 110200 (hostname not allowed) on preview; add `preview-llpg--sevenpetals.amplify.app` to the widget, then place one manual order on preview.
   - [ ] 8.5 Set `ORDER_TO_EMAIL`.
   - _Requirements: 3.5, 4.2, 4.3, 4.6_
 
