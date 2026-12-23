@@ -47,7 +47,10 @@
       "Sid": "SendOrderEmail",
       "Effect": "Allow",
       "Action": "ses:SendEmail",
-      "Resource": "arn:aws:ses:ap-southeast-1:372377820193:identity/sevenpetals.shop",
+      "Resource": [
+        "arn:aws:ses:ap-southeast-1:372377820193:identity/sevenpetals.shop",
+        "arn:aws:ses:ap-southeast-1:372377820193:identity/fmulyadi76@gmail.com"
+      ],
       "Condition": {
         "StringEquals": {
           "ses:FromAddress": "orders@sevenpetals.shop"
