@@ -44,7 +44,7 @@ export function makeCustomerSchema(now: Date = new Date()) {
     phone: z
       .string()
       .trim()
-      .refine(isValidPhone, "Please enter a phone number, for example 9123 4567."),
+      .refine(isValidPhone, "Please enter a WhatsApp or phone number, for example 9123 4567."),
     email: z
       .string()
       .trim()

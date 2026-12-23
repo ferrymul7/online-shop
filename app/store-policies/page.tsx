@@ -43,7 +43,7 @@ export default function StorePoliciesPage() {
           {SHOP_EMAIL}
         </a>
         <br />
-        Phone:{" "}
+        WhatsApp or Phone:{" "}
         <a href={`tel:${SHOP_PHONE_TEL}`} className={styles.linkish}>
           {SHOP_PHONE}
         </a>

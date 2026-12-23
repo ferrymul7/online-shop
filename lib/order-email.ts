@@ -60,7 +60,7 @@ export function buildOrderEmail({ reference, customer, lines, totalCents, receiv
     customer.address,
     "",
     `Customer: ${oneLine(customer.name)}`,
-    `Phone: ${oneLine(customer.phone)}`,
+    `WhatsApp or Phone: ${oneLine(customer.phone)}`,
     `Email: ${customer.email}`,
     "",
     "Gift message:",

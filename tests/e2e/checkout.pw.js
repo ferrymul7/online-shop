@@ -25,7 +25,7 @@ async page => {
   const summary = await page.getByRole('complementary', { name: 'Order summary' }).innerText();
   log('summary lists the cart', summary.includes('Maison Crimson Blush × 2') && summary.includes('S$240.00'), summary.replace(/\n/g, ' | '));
 
-  const fields = ['Name', 'Phone', 'Email', 'Delivery date', 'Delivery address, with postal code', 'Gift message (optional)'];
+  const fields = ['Name', 'WhatsApp or Phone', 'Email', 'Delivery date', 'Delivery address, with postal code', 'Gift message (optional)'];
   const missing = [];
   for (const f of fields) if ((await page.getByLabel(f, { exact: true }).count()) !== 1) missing.push(f);
   log('form has every field from Requirement 3.1', missing.length === 0, missing.join(', '));
@@ -55,7 +55,7 @@ async page => {
 
   // Bad values
   await page.getByLabel('Name', { exact: true }).fill('Tan Mei Ling');
-  await page.getByLabel('Phone', { exact: true }).fill('12');
+  await page.getByLabel('WhatsApp or Phone', { exact: true }).fill('12');
   await page.getByLabel('Email', { exact: true }).fill('meiling@');
   await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('10 Sample Road');
   await page.getByRole('button', { name: 'Place order' }).click();
@@ -68,7 +68,7 @@ async page => {
   log('date picker starts at today (Singapore)', /^\d{4}-\d{2}-\d{2}$/.test(today || ''), today);
 
   // Valid order
-  await page.getByLabel('Phone', { exact: true }).fill('9123 4567');
+  await page.getByLabel('WhatsApp or Phone', { exact: true }).fill('9123 4567');
   await page.getByLabel('Email', { exact: true }).fill('meiling@example.sg');
   await page.getByLabel('Delivery date', { exact: true }).fill(today);
   await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('10 Sample Road, Singapore 123456');

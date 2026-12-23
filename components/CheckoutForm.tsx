@@ -174,7 +174,7 @@ export function CheckoutForm({ products, siteKey }: Props) {
           <input {...field("name")} type="text" autoComplete="name" required maxLength={100} />
           {error("name")}
 
-          <label className={styles.label} htmlFor="phone">Phone</label>
+          <label className={styles.label} htmlFor="phone">WhatsApp or Phone</label>
           <input {...field("phone")} type="tel" autoComplete="tel" inputMode="tel" required placeholder="9123 4567" />
           {error("phone")}
 
@@ -290,7 +290,7 @@ function Confirmation({ summary }: { summary: OrderSummary }) {
         <strong>{formatCents(summary.totalCents)}</strong>
       </p>
       <p>
-        Questions? Email <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a> or call{" "}
+        Questions? Email <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a>, or WhatsApp or call{" "}
         <a href={`tel:${SHOP_PHONE_TEL}`}>{SHOP_PHONE}</a>.
       </p>
       <Link href="/">Continue browsing</Link>

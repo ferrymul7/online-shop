@@ -15,7 +15,7 @@ export default function ContactPage() {
 
       <h2>Support</h2>
       <p>
-        Questions about an order, a special request, or a card message? Email or call us with your order reference
+        Questions about an order, a special request, or a card message? Email, WhatsApp or call us with your order reference
         (it starts with SP-, and you can find it on your order confirmation). Answers to common questions are in our{" "}
         <Link href="/faq" className={styles.linkish}>
           FAQ

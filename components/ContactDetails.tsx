@@ -10,7 +10,7 @@ export function ContactDetails() {
         <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a>
       </li>
       <li>
-        <span className={styles.contactLabel}>Phone</span>
+        <span className={styles.contactLabel}>WhatsApp or Phone</span>
         <a href={`tel:${SHOP_PHONE_TEL}`}>{SHOP_PHONE}</a>
       </li>
       <li>
