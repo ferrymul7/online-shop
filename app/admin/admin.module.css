@@ -1,0 +1,184 @@
+.main {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.button,
+.secondary,
+.small {
+  display: inline-block;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  background: #8a2d3b;
+  color: #fff;
+  font-weight: 500;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.secondary {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid #8a2d3b;
+  background: #fff;
+  color: #8a2d3b;
+}
+
+.small {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #bbb;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.small:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.notice,
+.error {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+}
+
+.notice {
+  background: #e8f4ea;
+}
+
+.error {
+  background: #fdecea;
+  color: #8c1d18;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f3efec;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.hidden {
+  color: #888;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #eee;
+  font-size: 0.8rem;
+}
+
+.inline {
+  display: inline;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 640px;
+}
+
+.form label {
+  margin-top: 0.75rem;
+  font-weight: 500;
+}
+
+.form input[type="text"],
+.form input[type="email"],
+.form input[type="password"],
+.form textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.form [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+.fieldError {
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+
+.hint {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.formActions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .hideNarrow {
+    display: none;
+  }
+}
