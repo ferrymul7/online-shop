@@ -5,7 +5,7 @@ import { getActiveProducts } from "@/lib/catalog";
 import { CategoryNav } from "@/components/CategoryNav";
 import { ProductGrid } from "@/components/ProductGrid";
 import { CATEGORIES } from "@/lib/categories";
-import { about, contact, testimonials, welcome } from "@/lib/site-content";
+import { about, contact, welcome } from "@/lib/site-content";
 import styles from "./catalog.module.css";
 import content from "./content.module.css";
 import grid from "@/components/grid.module.css";
@@ -18,7 +18,6 @@ export const revalidate = 3600;
 
 export default async function Home() {
   const products = await getActiveProducts();
-  const featured = testimonials.items[0];
   const counts: Record<string, number> = {};
   for (const p of products) counts[p.category] = (counts[p.category] ?? 0) + 1;
   const sections = CATEGORIES.map((category) => ({
@@ -89,18 +88,6 @@ export default async function Home() {
             <p style={{ marginTop: "0.75rem" }}>
               <Link href="/about-us" className={content.linkish}>
                 More about us
-              </Link>
-            </p>
-          </div>
-          <div>
-            <h2>What our customers say</h2>
-            <blockquote className={content.quote}>
-              <p>“{featured.quote}”</p>
-              <footer>{featured.name}</footer>
-            </blockquote>
-            <p style={{ marginTop: "0.75rem" }}>
-              <Link href="/testimonials" className={content.linkish}>
-                More testimonials
               </Link>
             </p>
           </div>

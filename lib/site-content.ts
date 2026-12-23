@@ -24,17 +24,13 @@ export const contact = {
   body: "Please don’t hesitate to contact us with any comments, questions, or requests.",
 };
 
-export type Testimonial = { quote: string; name: string; photo?: string; photoAlt?: string };
+// Only testimonials with a photo are shown.
+export type Testimonial = { quote: string; name: string; photo: string; photoAlt: string };
 
 export const testimonials: { heading: string; subheading: string; items: Testimonial[] } = {
   heading: "Success Stories",
   subheading: "Don’t Take Our Word For It",
   items: [
-    {
-      quote:
-        "The most perfect bouquet!!! Thank you @Seven Petals florist Singapore for this beautiful arrangement and excellent service 💖 Looks Like I found myself a new go-to flower shop ; I will definitely be back !!  💖 💖 💖",
-      name: "S.",
-    },
     {
       quote:
         "Heny thank you very much for the Pretty table flower arrangement... It's lovely. 😍 Thank you also for making an extra table flowers arrangement for us too. 😘 GBU 🙏🏻✝",

@@ -13,11 +13,9 @@ export default function TestimonialsPage() {
       <ul className={styles.testimonials}>
         {testimonials.items.map((t) => (
           <li key={t.name} className={styles.card}>
-            {t.photo && (
-              <div className={styles.cardPhoto}>
-                <Image src={t.photo} alt={t.photoAlt ?? ""} fill sizes="(max-width: 600px) 100vw, 260px" />
-              </div>
-            )}
+            <div className={styles.cardPhoto}>
+              <Image src={t.photo} alt={t.photoAlt} fill sizes="(max-width: 600px) 100vw, 260px" />
+            </div>
             <blockquote className={styles.quote}>
               <p>{t.quote}</p>
               <footer>{t.name}</footer>
