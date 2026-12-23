@@ -60,7 +60,13 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - `generateStaticParams` prerenders every active product at build. A product added later renders on its first visit. Missing or hidden products return 404 (`notFound()`).
 - Admin save (Task 7.4) calls `revalidateTag('products', 'max')` (or `revalidatePath`) from a server action. Verified on preview: after a price change in the database, `aws amplifygen3 cache revalidate --tag products` updated both the home page and the product page within about 10 seconds.
 - Response headers: `cache-control: s-maxage=3600, stale-while-revalidate=31532400`, so a stale copy keeps being served while it refreshes, including when the database is asleep.
-- Photos via `next/image` (`fill`, `sizes`), served as WebP by Amplify's image optimizer. `images.remotePatterns` allows `https://static.wixstatic.com/media/**` until the photos move to S3.
+- Photos via `next/image` (`fill`, `sizes`), served as WebP by the image optimizer. `images.localPatterns` allows `/photos/products/**` only; `remotePatterns` still allows `https://static.wixstatic.com/media/**` until every environment's products point at `/photos`.
+
+### Photo storage
+- Private bucket `372377820193-online-shop` (ap-southeast-2, temporary, tagged `cleanup=remove-after-test`): Block Public Access on, SSE-S3, versioning, object ownership enforced, bucket policy denying non-TLS access (`infra/s3/photo-bucket-policy.json`). Anonymous access: 403.
+- Public photo route `GET /photos/products/<slug>-<hash>.<ext>` (`app/photos/[...key]/route.ts`) reads the object with the execution role. Only keys matching `PHOTO_KEY` are read; content type comes from the key; `cache-control: public, max-age=31536000, immutable` (keys change when the photo changes), `x-content-type-options: nosniff`, `content-security-policy: default-src 'none'; sandbox`. Missing: 404. Chosen over presigned GET links because cached pages would outlive the links.
+- Repo backup: `photos/products/` (62 WebP copies of the Wix photos, longest side 1600 px, about 128 KB each) and `photos/manifest.json`. `scripts/photos-sync.sh push` uploads the repo copy to a bucket (new environments, restores); `pull` copies the bucket into the repo (back up owner uploads, then commit). `scripts/import-wix-photos.mjs` did the one-off import. `scripts/photo-urls.sql` points products that still use the Wix link at `/photos/...`; `seed.sql` now uses the `/photos/...` links.
+- Role: `ProductPhotos` statement, `s3:GetObject` and `s3:PutObject` on `arn:aws:s3:::372377820193-online-shop/products/*` (no list, no delete).
 
 ### Cart
 - Browser store in `lib/cart.ts` (`useSyncExternalStore` over localStorage key `sevenpetals.cart.v1`), used by `useCart()` in client components. This replaces the planned React context: one store, no provider, and other tabs stay in sync through the `storage` event.
@@ -105,7 +111,7 @@ Credentials: server code runs under the environment's execution role; the SES cl
 - Pages (all `force-dynamic`, `noindex`): product list with photo, price, Hide/Show, ↑/↓ reorder (renumbers `display_order` in steps of 10), Edit; Add product; Edit product (name, price in S$, description, web address, Show on the shop); Download CSV; Sign out. No delete: hiding keeps order history in emails meaningful and is reversible.
 - Server actions (`app/admin/actions.ts`): `saveProduct` (zod rules in `lib/product-schema.ts`; web address from the name when empty; duplicate web address refused before saving, and on the data API's `WRITE_CONFLICT`), `setActive`, `moveProduct`. After a change: `revalidateTag('products', { expire: 0 })` and `revalidateTag('product:<slug>', { expire: 0 })` for the old and new web address. Verified on preview: a price change and a reorder show on the shop on the next page view.
 - CSV export `/admin/export`: all columns, UTF-8 with BOM for Excel, cells starting with `= + - @` prefixed with `'` (formula injection).
-- Photo upload (presigned PUT to S3) is not built yet (Task 7.3): the form keeps the current photo.
+- Photo upload (Task 7.3): the edit page has a photo form. The server action `uploadPhoto` checks the owner, accepts JPEG, PNG or WebP up to 4 MB (checked by the file's first bytes, not its name), stores it as `products/<slug>-<sha256 10 hex>.<ext>` with `PutObject`, links `photo_url = /photos/<key>` and refreshes the catalog. Server-side upload instead of the planned presigned PUT: no bucket CORS needed, and the server validates the content. `experimental.serverActions.bodySizeLimit` is `5mb`.
 - Tests: `tests/product-schema.test.ts`; browser `scripts/test-e2e.sh admin <url>` with `E2E_OWNER_EMAIL`, `E2E_OTHER_EMAIL`, `E2E_OWNER_PASSWORD` (an owner and a non-owner with the same password, test backends only). It signs in as both, edits and restores a price, hides and shows, moves and restores, adds a hidden test product and downloads the CSV; delete the test product and accounts afterwards.
 
 ## Configuration
@@ -116,7 +122,7 @@ Credentials: server code runs under the environment's execution role; the SES cl
 | `TURNSTILE_SECRET_KEY` | `aws amplifygen3 var set TURNSTILE_SECRET_KEY --secret` | yes |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | `aws amplifygen3 var set`, per environment | no |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `aws amplifygen3 var set` (needed at build time). Preview: Cloudflare test key `1x00000000000000000000AA` (always passes). Local: `.env.local` (gitignored), same test key. | no |
-| `BUCKET_NAME`, `BUCKET_REGION` | set by the S3 integration | no |
+| `PHOTO_BUCKET`, `PHOTO_BUCKET_REGION` | `aws amplifygen3 var set` (preview: `372377820193-online-shop`, `ap-southeast-2`). The S3 integration is not used: in `full` mode it adds nothing the role doesn't grant. | no |
 | `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | set by Amplify in every deployment | no |
 
 ## Permissions
@@ -127,9 +133,9 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
   - `amplifygen3:Connect` on the preview branches and `signin:CreateOAuth2Token` (required for a custom role with a backend);
   - `amplifygen3:StartCacheRevalidation`, `amplifygen3:ResetCache` on preview deployments (on-demand ISR, Task 7.4);
   - CloudWatch Logs write on `/aws/amplifygen3/sevenpetals/*`, `logs:DescribeLogGroups`;
-  - `ses:SendEmail` only, on identity `sevenpetals.shop` in ap-southeast-1, with `ses:FromAddress` = `orders@sevenpetals.shop` and `ses:Recipients` = the order inbox. (Autopilot and the service reference also list `SendRawEmail` and `SendTemplatedEmail` for this operation; they cover raw and template content, which the route never sends. Confirm at the first real send.)
+  - `ses:SendEmail` only, on identity `sevenpetals.shop` in ap-southeast-1, with `ses:FromAddress` = `orders@sevenpetals.shop` and `ses:Recipients` = the environment's `ORDER_TO_EMAIL` (preview: test recipient fmulyadi76@gmail.com; production: seven_petals@outlook.com). (Autopilot and the service reference also list `SendRawEmail` and `SendTemplatedEmail` for this operation; they cover raw and template content, which the route never sends. Confirm at the first real send.)
 - Verified on preview: deployment, migrations, build, database reads, Turnstile, logs and the order route work under this role (session policy `Allow *` in full mode, so the role alone limits the app).
-- **S3 photos (Task 7.3):** the role must also get the bucket actions, because full mode ignores integration scoping.
+- **S3 photos:** `ProductPhotos` statement added to `infra/iam/preview-permissions.json` (Access Analyzer: no findings); applied by the user.
 - **Production:** create a separate role the same way (trust `aws:SourceArn` …`/environment/production`, branches and deployments of production), before production is switched to full mode.
 
 ## External setup
@@ -167,3 +173,7 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
 - [Add server code to your app](https://docs.aws.amazon.com/amplify/latest/userguide/backend-server-code.html)
 - [Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Amazon SES pricing](https://aws.amazon.com/ses/pricing/)
+
+## Local development notes
+- `~/.aws/credentials` on this Mac has a stale `[default]` access key that the AWS SDK for JavaScript prefers over the SSO `[default]` in `~/.aws/config` (S3 answers `InvalidAccessKeyId`). Start the local stack with exported SSO credentials: `nohup sh -c 'eval "$(aws configure export-credentials --profile default --format env)"; unset AWS_PROFILE; exec aws amplifygen3 local run' … < /dev/null & disown`.
+- The dev server keeps `unstable_cache` data in `.next/dev/cache/fetch-cache` across restarts; delete it after changing data directly in the database.

@@ -40,13 +40,13 @@
 - [ ] 7. Admin
   - [ ] 7.1 Amplify auth with `disableSignUp: true` (done). Owner check, sign-in and sign-out done and tested. To do: create the real owner account and add it to `private.admins` in each environment (owner's email and password needed).
   - [x] 7.2 Products list and edit form; add, hide/unhide and reorder; owner check in every admin page, server action and the export. Browser test passes locally and on preview.
-  - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT; move the seeded Wix photos to S3.
+  - [ ] 7.3 Photo delivery decided (private bucket + `/photos` route). Upload built and tested locally; 62 Wix photos copied to the bucket and to `photos/` in the repo. To do: user applies the updated preview role policy; then switch preview's photo links (`scripts/photo-urls.sql`) and test on preview.
   - [x] 7.4 On save, expire `products` and `product:<slug>` (`revalidateTag(..., { expire: 0 })`). Verified on preview: changes show on the next page view.
   - [x] 7.5 CSV export of products (`/admin/export`, owner only, formula-safe).
   - _Requirements: 1.4, 5.1–5.4, 6.4_
 
 - [ ] 8. Permissions and external setup
-  - [ ] 8.1 Create private photo bucket in ap-southeast-2; connect the S3 integration to preview and production.
+  - [x] 8.1 Private photo bucket `372377820193-online-shop` (temporary, test account). No S3 integration: the role grants access in full mode. Production: create a bucket in the personal account and run `scripts/photos-sync.sh push`.
   - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
   - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM).
   - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
@@ -64,4 +64,4 @@
 - [ ] 10. Move from the test account to the personal account
   - Test deployment: account 372377820193, ap-southeast-2, app `sevenpetals`, tagged `stage=test`, `cleanup=remove-after-test`.
   - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS.
-  - [ ] 10.2 In 372377820193: switch preview back or delete the app first, then delete IAM role `sevenpetals-preview-app-role`; `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
+  - [ ] 10.2 In 372377820193: run `scripts/photos-sync.sh pull` and commit, switch preview back or delete the app first, then delete IAM role `sevenpetals-preview-app-role` and empty and delete bucket `372377820193-online-shop` (all versions); `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
