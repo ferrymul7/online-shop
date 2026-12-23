@@ -73,9 +73,17 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Tests: `npm test` (unit), `scripts/test-cart-e2e.sh [base-url]` (browser, Playwright CLI). Verified locally and on preview: cart changes make no network requests (Requirement 2.4).
 
 ### Checkout form `/checkout`
-- Fields from Requirement 3.1, plus hidden honeypot `company` field.
-- Turnstile widget (Managed), site key from `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Fields from Requirement 3.1, plus hidden honeypot `company` field (off-screen, `tabindex=-1`, `aria-hidden`; not `display:none`, so simple bots still fill it).
+- Turnstile widget (Managed mode is set on the widget in Cloudflare), site key from `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, explicit render (`components/Turnstile.tsx`). `refresh-expired: auto` renews a token before its 5 minutes run out; the expired callback clears the stored token so an expired one is never sent (Requirement 4.5). After every submit attempt the form resets the widget, because each token can be checked only once.
 - Sends JSON `{ customer, items: [{productId, qty}], turnstileToken, company }`.
+- Shared rules in `lib/order-schema.ts` (zod 4), used by the form now and by the order route in Task 6:
+  - name 2–100 characters; email valid, at most 254; phone: Singapore (8 digits, optional +65) or international (+, 8–15 digits);
+  - delivery date from today to one year ahead, in Singapore time (`Asia/Singapore`);
+  - address 10–500 characters and must contain a 6-digit postal code; gift message optional, at most 300;
+  - items 1–50 lines, `productId` a UUID, qty 1–20, no duplicates; unknown keys (such as a price) are rejected.
+- Response contract (`OrderResponse`): `{ ok: true, summary }` or `{ ok: false, error, message, fieldErrors? }` with `error` one of `invalid_input`, `bot_check_failed`, `product_unavailable`, `send_failed`, `server_error`. The form shows `message`, marks `fieldErrors`, keeps the cart and the typed values on any failure, and clears the cart only on success (Requirements 3.6, 3.7).
+- On success the form shows the confirmation (name, delivery date, lines, total) in place (Task 6.4 UI).
+- Empty cart, or a cart with unavailable items, shows a message instead of the form. A missing site key shows "Checkout is not available" instead of an unprotected form.
 
 ### Order route `app/api/order/route.ts`
 1. Reject if `company` (honeypot) is non-empty.
@@ -99,7 +107,7 @@ Credentials: server code runs under the environment's execution role; use `fromN
 | `ORDER_TO_EMAIL` | `aws amplifygen3 var set ORDER_TO_EMAIL` | no |
 | `TURNSTILE_SECRET_KEY` | `aws amplifygen3 var set TURNSTILE_SECRET_KEY --secret` | yes |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | `aws amplifygen3 var set`, per environment | no |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `aws amplifygen3 var set` (needed at build time) | no |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `aws amplifygen3 var set` (needed at build time). Preview: Cloudflare test key `1x00000000000000000000AA` (always passes). Local: `.env.local` (gitignored), same test key. | no |
 | `BUCKET_NAME`, `BUCKET_REGION` | set by the S3 integration | no |
 | `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | set by Amplify in every deployment | no |
 
@@ -126,7 +134,8 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
 - Log failures without secrets or customer PII.
 
 ## Testing
-- Unit (`npm test`, Vitest): cart rules and price format; to add in Task 6.5: price recalculation, input validation, honeypot.
+- Unit (`npm test`, Vitest): cart rules, price format, order input rules (`tests/order-schema.test.ts`); to add in Task 6.5: price recalculation, honeypot, Turnstile handling.
+- Browser (`scripts/test-e2e.sh <cart|checkout> [base-url]`, Playwright CLI): cart flow, checkout form fields, validation, honeypot, Turnstile token and reset, request shape.
 - Integration: Turnstile test keys (always-pass and always-fail). Check which hostname Siteverify returns with test keys and allow it in preview only.
 - SES: send to the owner's verified address from a preview environment.
 - Check the Amplify usage page after the first month.

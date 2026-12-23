@@ -24,16 +24,16 @@
   - [x] 4.2 Cart page and header badge; browser test `scripts/test-cart-e2e.sh` passes locally and on preview. Prices shown as S$.
   - _Requirements: 2.1–2.4_
 
-- [ ] 5. Checkout form
-  - [ ] 5.1 Form fields and client validation.
-  - [ ] 5.2 Turnstile widget (Managed) and honeypot field; reset on expiry.
+- [x] 5. Checkout form
+  - [x] 5.1 Form fields and client validation (shared zod rules in `lib/order-schema.ts`, unit-tested).
+  - [x] 5.2 Turnstile widget and honeypot field; refresh on expiry and reset after each attempt. Browser test `scripts/test-e2e.sh checkout` passes locally and on preview (test site key).
   - _Requirements: 3.1, 4.1, 4.5_
 
 - [ ] 6. Order route `/api/order`
   - [ ] 6.1 Honeypot check and Turnstile Siteverify with hostname check against `TURNSTILE_ALLOWED_HOSTNAMES`.
   - [ ] 6.2 Input validation (zod) and server-side re-pricing from the database.
   - [ ] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template.
-  - [ ] 6.4 Confirmation page; clear cart on success only.
+  - [ ] 6.4 Confirmation page; clear cart on success only. (Form side done in Task 5: shows the confirmation and clears the cart only on `ok: true`; verify end to end once the route exists.)
   - [ ] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail.
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 

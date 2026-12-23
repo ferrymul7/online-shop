@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright CLI snippets: a single function expression, not a module.
+    "tests/e2e/**/*.pw.js",
   ]),
 ]);
 

@@ -1,0 +1,143 @@
+.layout {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.label {
+  margin-top: 0.6rem;
+  font-weight: 500;
+}
+
+.fieldset input,
+.fieldset textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.fieldset [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+.error {
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+
+.optional,
+.hint {
+  color: #666;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.formError {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #8c1d18;
+}
+
+.submit {
+  align-self: flex-start;
+  padding: 0.8rem 1.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: #8a2d3b;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Off-screen rather than display:none, so simple bots still see and fill it. */
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.summary,
+.confirmation {
+  padding: 1.25rem;
+  border-radius: 8px;
+  background: #f8f5f3;
+}
+
+.summary ul,
+.confirmation ul {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.summary li,
+.confirmation li,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+
+.total {
+  border-top: 1px solid #ddd;
+  margin-bottom: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.summary a,
+.confirmation a {
+  color: #8a2d3b;
+  text-decoration: underline;
+}
+
+.confirmation {
+  max-width: 640px;
+  margin-top: 1.25rem;
+}
+
+.confirmation p {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    grid-row: 1;
+  }
+}
