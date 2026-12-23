@@ -1,7 +1,7 @@
 // Task 6.5: re-pricing, validation, honeypot, Turnstile, unavailable products, SES failure.
 import { describe, expect, it, vi } from "vitest";
 import { escapeHtml, buildOrderEmail } from "../lib/order-email";
-import { handleOrder, makeOrderReference, type OrderDeps, type PricedProduct } from "../lib/order-service";
+import { errorDetail, handleOrder, makeOrderReference, type OrderDeps, type PricedProduct } from "../lib/order-service";
 import { createTurnstileCheck, clientIp } from "../lib/turnstile-verify";
 
 const NOW = new Date("2026-12-23T02:00:00Z"); // 10:00 in Singapore
@@ -234,5 +234,15 @@ describe("Turnstile check", () => {
     expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" }))).toBe("203.0.113.5");
     expect(clientIp(new Headers({ "x-forwarded-for": "<script>" }))).toBeNull();
     expect(clientIp(new Headers())).toBeNull();
+  });
+});
+
+describe("error detail for logs", () => {
+  it("keeps the AWS reason but removes email addresses", () => {
+    const e = new Error("User arn:aws:sts::1:assumed-role/r/s is not authorized to perform ses:SendEmail on resource arn:aws:ses:ap-southeast-1:1:identity/meiling@example.sg");
+    const d = errorDetail(e);
+    expect(d).toContain("ses:SendEmail");
+    expect(d).not.toContain("meiling@example.sg");
+    expect(d).toContain("identity/<email>");
   });
 });

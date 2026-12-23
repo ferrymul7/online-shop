@@ -133,7 +133,7 @@ export async function handleOrder(raw: unknown, remoteIp: string | null, deps: O
   try {
     await deps.sendEmail({ ...email, replyTo: customer.email });
   } catch (error) {
-    log("order_email_failed", { reference, error: errorName(error) });
+    log("order_email_failed", { reference, error: errorName(error), detail: errorDetail(error) });
     return fail(
       502,
       "send_failed",
@@ -153,4 +153,11 @@ export async function handleOrder(raw: unknown, remoteIp: string | null, deps: O
 
 function errorName(error: unknown): string {
   return error instanceof Error ? error.name : "UnknownError";
+}
+
+// The AWS error message names the action and resource that failed. Email
+// addresses are replaced so customer details never reach the logs.
+export function errorDetail(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  return message.replace(/[^\s<>"'@,;:]+@[^\s<>"',;:]+/g, "<email>").slice(0, 300);
 }
