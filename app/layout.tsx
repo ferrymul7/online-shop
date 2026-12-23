@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { CartBadge } from "@/components/CartBadge";
-import styles from "./catalog.module.css";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,20 +19,17 @@ export const metadata: Metadata = {
     default: "Seven Petals",
     template: "%s | Seven Petals",
   },
-  description: "Fresh bouquets from Seven Petals, Singapore.",
+  description:
+    "Personalized flower arrangements and seasonal bouquets, handcrafted with love in Singapore. Order online from Seven Petals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <header className={styles.header}>
-          <Link href="/" className={styles.brand}>
-            Seven Petals
-          </Link>
-          <CartBadge />
-        </header>
+        <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

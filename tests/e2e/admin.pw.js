@@ -99,7 +99,7 @@ async page => {
   await page.waitForFunction(n => (document.querySelector('tbody tr td:nth-child(2)')?.textContent || '').trim().startsWith(n), second, { timeout: 20000 }).catch(() => {});
   const moved = await names();
   await page.goto(base + '/');
-  const shopFirst = (await page.locator('main li h2').first().innerText()).trim();
+  const shopFirst = (await page.locator('main li h3').first().innerText()).trim();
   log('move up changes the order in admin and on the shop', moved[0] === second && moved[1] === first && shopFirst === second, `${moved[0]} / shop: ${shopFirst}`);
   await page.goto(base + '/admin');
   await page.getByRole('button', { name: `Move ${second} down` }).first().click();
