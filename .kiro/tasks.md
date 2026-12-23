@@ -63,5 +63,11 @@
 
 - [ ] 10. Move from the test account to the personal account
   - Test deployment: account 372377820193, ap-southeast-2, app `sevenpetals`, tagged `stage=test`, `cleanup=remove-after-test`.
-  - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS.
+  - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS. Checklist:
+    - Replace the test account ID `372377820193` and bucket `372377820193-online-shop` in `infra/iam/preview-trust.json`, `infra/iam/preview-permissions.json`, `infra/s3/photo-bucket-policy.json` and the default in `scripts/photos-sync.sh` (or set `PHOTO_BUCKET`). Make a production role the same way (trust `…/environment/production`, production branches and deployments, recipient `seven_petals@outlook.com`).
+    - App in ap-southeast-2: `aws amplifygen3 deploy --region ap-southeast-2`; the 3 migrations apply; seed with `aws amplifygen3 backend seed` (`seed.sql`); create the bucket like the test one and `scripts/photos-sync.sh push` (124 objects: 62 photos + 62 grid copies).
+    - Environment variables per environment: `PHOTO_BUCKET`, `PHOTO_BUCKET_REGION`, `ORDER_FROM_EMAIL`, `ORDER_TO_EMAIL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` (secret, from `.secrets/cloudflare`, not in the zip), `TURNSTILE_ALLOWED_HOSTNAMES`. Never set `TURNSTILE_ALLOW_TEST_KEYS` or `ORDER_EMAIL_MODE` in production.
+    - SES in ap-southeast-1: new domain identity (new DKIM CNAMEs in Wix DNS; remove the test account's 3), verify the owner inbox or request production access.
+    - Turnstile widget: add the new app's hostnames; owner account: `backend user create` and insert into `private.admins`.
+    - Custom domain and DNS switch (Task 9.3/9.4); copy the Microsoft 365 MX, SPF and `MS=` records first.
   - [ ] 10.2 In 372377820193: run `scripts/photos-sync.sh pull` and commit, switch preview back or delete the app first, then delete SES identities `sevenpetals.shop` and `fmulyadi76@gmail.com` in ap-southeast-1, the 3 DKIM CNAMEs if the personal account creates new ones, IAM role `sevenpetals-preview-app-role` and empty and delete bucket `372377820193-online-shop` (all versions); `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
