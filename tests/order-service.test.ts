@@ -186,6 +186,25 @@ describe("order email", () => {
     expect(email.text).toContain("Total: S$10.00");
   });
 
+  it("keeps the address on separate lines in the HTML and text", () => {
+    const email = buildOrderEmail({
+      reference: "SP-261223-TEST",
+      customer: {
+        name: "Tan Mei Ling",
+        phone: "9123 4567",
+        email: "meiling@example.sg",
+        deliveryDate: "2026-12-24",
+        address: "363 East Coast Road, #01-01\r\nSingapore 428981",
+        giftMessage: "",
+      },
+      lines: [],
+      totalCents: 0,
+      receivedAt: NOW,
+    });
+    expect(email.html).toContain("363 East Coast Road, #01-01<br>Singapore 428981");
+    expect(email.text).toContain("363 East Coast Road, #01-01\r\nSingapore 428981");
+  });
+
   it("escapes all HTML special characters", () => {
     expect(escapeHtml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&#39;");
   });
