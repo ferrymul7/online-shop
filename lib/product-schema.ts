@@ -2,6 +2,7 @@
 // checks in migrations/20261223025155_create_products.sql.
 
 import { z } from "zod";
+import { CATEGORY_SLUGS } from "./categories";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -35,6 +36,7 @@ export const productFormSchema = z.strictObject({
     .refine((s) => PRICE.test(s), "Enter a price in S$, for example 120 or 120.50.")
     .transform((s) => Number(s)),
   active: z.boolean(),
+  category: z.enum(CATEGORY_SLUGS, "Please choose a category."),
 });
 
 export type ProductFormInput = z.input<typeof productFormSchema>;

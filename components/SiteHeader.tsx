@@ -23,8 +23,10 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <CartBadge />
         </nav>
+        <div className={styles.cart}>
+          <CartBadge />
+        </div>
       </div>
     </header>
   );

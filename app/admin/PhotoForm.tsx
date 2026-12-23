@@ -8,11 +8,14 @@ import styles from "./admin.module.css";
 
 const MAX_SIDE = 1600;
 
-// Shrink to at most 1600 px and re-encode as WebP (JPEG where the browser can't
-// encode WebP), so the shop serves small files. Photos are served as stored.
-async function resizePhoto(file: File): Promise<File> {
+const THUMB_SIDE = 600;
+
+// Shrink to at most `maxSide` px and re-encode as WebP (JPEG where the browser
+// can't encode WebP), so the shop serves small files. Photos are served as stored:
+// the full size on product pages, the 600 px copy in the grid.
+async function resizePhoto(file: File, maxSide = MAX_SIDE): Promise<File> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -33,6 +36,7 @@ export function PhotoForm({ productId, photoUrl }: { productId: string; photoUrl
   const [note, setNote] = useState("");
   const [ready, setReady] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const thumbInput = useRef<HTMLInputElement>(null);
   const current = state.photoUrl ?? photoUrl;
 
   async function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -46,6 +50,10 @@ export function PhotoForm({ productId, photoUrl }: { productId: string; photoUrl
       const list = new DataTransfer();
       list.items.add(resized);
       if (input.current) input.current.files = list.files;
+      const thumb = await resizePhoto(file, THUMB_SIDE).catch(() => null);
+      const thumbList = new DataTransfer();
+      if (thumb && thumb.type === "image/webp") thumbList.items.add(thumb);
+      if (thumbInput.current) thumbInput.current.files = thumbList.files;
       setNote(`Ready to upload (${Math.round(resized.size / 1024)} KB).`);
       setReady(resized.size <= MAX_PHOTO_BYTES);
     } catch {
@@ -78,6 +86,8 @@ export function PhotoForm({ productId, photoUrl }: { productId: string; photoUrl
         required
         onChange={onChange}
       />
+      {/* The 600 px grid copy, filled in by onChange; not shown. */}
+      <input ref={thumbInput} name="thumb" type="file" hidden tabIndex={-1} aria-hidden="true" />
       {note && <span className={styles.hint}>{note}</span>}
       {state.status === "saved" && (
         <p className={styles.notice} role="status">

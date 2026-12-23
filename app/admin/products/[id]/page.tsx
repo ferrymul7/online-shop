@@ -15,7 +15,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
 
   const { data } = await owner.db
     .from("products")
-    .select("id, name, slug, description, price_sgd, active, photo_url")
+    .select("id, name, slug, description, price_sgd, active, photo_url, category")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -27,6 +27,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
     price_sgd: string | number;
     active: boolean;
     photo_url: string | null;
+    category: string;
   };
 
   return (
@@ -42,6 +43,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
           price: Number(p.price_sgd).toFixed(2),
           active: p.active,
           photo_url: p.photo_url,
+          category: p.category,
         }}
       />
     </main>

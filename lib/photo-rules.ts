@@ -17,14 +17,35 @@ export function detectPhotoType(bytes: Uint8Array): PhotoType | null {
   return null;
 }
 
-// products/<slug>-<10 hex>.<ext>: the only keys the photo route serves.
-export const PHOTO_KEY = /^products\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{10}\.(?:webp|jpg|png)$/;
+// products/<slug>-<10 hex>.<ext>: the only keys the photo route serves, plus the
+// 600 px grid copy products/<slug>-<10 hex>.w600.webp.
+export const PHOTO_KEY = /^products\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{10}(?:\.w600)?\.(?:webp|jpg|png)$/;
+export const THUMB_SUFFIX = ".w600.webp";
+
+// Key of the 600 px copy of a full photo key (always WebP).
+export function thumbKey(fullKey: string): string {
+  return fullKey.replace(/\.(?:webp|jpg|png)$/, THUMB_SUFFIX);
+}
+
+// Possible full photo keys for a grid copy key, tried in order when the copy is
+// missing (for example a photo uploaded before grid copies existed).
+export function fullKeyCandidates(key: string): string[] {
+  if (!key.endsWith(THUMB_SUFFIX)) return [];
+  const base = key.slice(0, -THUMB_SUFFIX.length);
+  return [`${base}.webp`, `${base}.jpg`, `${base}.png`];
+}
 
 export function photoKey(slug: string, sha256Hex: string, ext: PhotoType["ext"]): string {
   return `products/${slug}-${sha256Hex.slice(0, 10)}.${ext}`;
 }
 
 export const PHOTO_URL_PREFIX = "/photos/";
+
+// Grid image: the 600 px copy of a bucket photo; other photos unchanged.
+export function thumbUrl(photoUrl: string | null | undefined): string | null {
+  if (!photoUrl) return null;
+  return photoUrl.startsWith(PHOTO_URL_PREFIX) ? PHOTO_URL_PREFIX + thumbKey(photoUrl.slice(PHOTO_URL_PREFIX.length)) : photoUrl;
+}
 
 export function contentTypeForKey(key: string): string {
   return key.endsWith(".png") ? "image/png" : key.endsWith(".jpg") ? "image/jpeg" : "image/webp";

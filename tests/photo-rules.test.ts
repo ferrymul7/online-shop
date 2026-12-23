@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentTypeForKey, detectPhotoType, PHOTO_KEY, photoKey } from "../lib/photo-rules";
+import { contentTypeForKey, detectPhotoType, fullKeyCandidates, PHOTO_KEY, photoKey, thumbKey, thumbUrl } from "../lib/photo-rules";
 
 const bytes = (...b: number[]) => new Uint8Array([...b, ...new Array(16).fill(0)]);
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
@@ -39,5 +39,25 @@ describe("photo keys", () => {
     ]) {
       expect(PHOTO_KEY.test(k), k).toBe(false);
     }
+  });
+});
+
+describe("grid copies", () => {
+  it("names the 600 px copy next to the full photo and accepts it in the route", () => {
+    expect(thumbKey("products/pink-halo-0123456789.jpg")).toBe("products/pink-halo-0123456789.w600.webp");
+    expect(PHOTO_KEY.test("products/pink-halo-0123456789.w600.webp")).toBe(true);
+    expect(PHOTO_KEY.test("products/pink-halo-0123456789.w600.w600.webp")).toBe(false);
+    expect(fullKeyCandidates("products/pink-halo-0123456789.w600.webp")).toEqual([
+      "products/pink-halo-0123456789.webp",
+      "products/pink-halo-0123456789.jpg",
+      "products/pink-halo-0123456789.png",
+    ]);
+    expect(fullKeyCandidates("products/pink-halo-0123456789.webp")).toEqual([]);
+  });
+
+  it("uses the copy only for bucket photos", () => {
+    expect(thumbUrl("/photos/products/a-0123456789.webp")).toBe("/photos/products/a-0123456789.w600.webp");
+    expect(thumbUrl("https://static.wixstatic.com/media/x.jpg")).toBe("https://static.wixstatic.com/media/x.jpg");
+    expect(thumbUrl(null)).toBeNull();
   });
 });

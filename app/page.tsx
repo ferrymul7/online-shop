@@ -2,11 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactDetails } from "@/components/ContactDetails";
 import { getActiveProducts } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
-import { isBucketPhoto } from "@/lib/photo-rules";
+import { CategoryNav } from "@/components/CategoryNav";
+import { ProductGrid } from "@/components/ProductGrid";
+import { CATEGORIES } from "@/lib/categories";
 import { about, contact, testimonials, welcome } from "@/lib/site-content";
 import styles from "./catalog.module.css";
 import content from "./content.module.css";
+import grid from "@/components/grid.module.css";
+
+// Products shown per category on the home page; the rest are on /collections/<slug>.
+const PREVIEW_COUNT = 4;
 
 // Refresh the cached page at most once an hour (Requirement 1.3).
 export const revalidate = 3600;
@@ -14,6 +19,12 @@ export const revalidate = 3600;
 export default async function Home() {
   const products = await getActiveProducts();
   const featured = testimonials.items[0];
+  const counts: Record<string, number> = {};
+  for (const p of products) counts[p.category] = (counts[p.category] ?? 0) + 1;
+  const sections = CATEGORIES.map((category) => ({
+    category,
+    items: products.filter((p) => p.category === category.slug),
+  })).filter((s) => s.items.length > 0);
 
   return (
     <>
@@ -51,28 +62,22 @@ export default async function Home() {
         {products.length === 0 ? (
           <p>New bouquets are on their way. Please check back soon.</p>
         ) : (
-          <ul className={styles.grid}>
-            {products.map((product, index) => (
-              <li key={product.id}>
-                <Link href={`/products/${product.slug}`} className={styles.card}>
-                  <div className={styles.photo}>
-                    {product.photo_url && (
-                      <Image
-                        src={product.photo_url}
-                        unoptimized={isBucketPhoto(product.photo_url)}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 520px) 100vw, (max-width: 1100px) 33vw, 260px"
-                        loading={index < 4 ? "eager" : "lazy"}
-                      />
-                    )}
-                  </div>
-                  <h3 className={styles.name}>{product.name}</h3>
-                  <p className={styles.price}>{formatPrice(product.price_sgd)}</p>
-                </Link>
-              </li>
+          <>
+            <CategoryNav counts={counts} />
+            {sections.map(({ category, items }, index) => (
+              <section key={category.slug} className={grid.section} aria-labelledby={`cat-${category.slug}`}>
+                <div className={grid.sectionHead}>
+                  <h3 id={`cat-${category.slug}`}>{category.name}</h3>
+                  {items.length > PREVIEW_COUNT && (
+                    <Link href={`/collections/${category.slug}`} className={grid.seeAll}>
+                      See all {items.length}
+                    </Link>
+                  )}
+                </div>
+                <ProductGrid products={items.slice(0, PREVIEW_COUNT)} eager={index === 0 ? 4 : 0} headingLevel={4} />
+              </section>
             ))}
-          </ul>
+          </>
         )}
       </main>
 

@@ -17,9 +17,10 @@ export type Product = {
   description: string;
   price_sgd: number | string;
   photo_url: string | null;
+  category: string;
 };
 
-const PRODUCT_COLUMNS = "id, slug, name, description, price_sgd, photo_url";
+const PRODUCT_COLUMNS = "id, slug, name, description, price_sgd, photo_url, category";
 const ONE_HOUR = 3600;
 
 export const PRODUCTS_TAG = "products";

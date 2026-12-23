@@ -11,7 +11,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkOwner } from "@/lib/admin-auth";
 import { PRODUCTS_TAG, productTag } from "@/lib/catalog";
-import { detectPhotoType, MAX_PHOTO_BYTES, PHOTO_URL_PREFIX, photoKey } from "@/lib/photo-rules";
+import { detectPhotoType, MAX_PHOTO_BYTES, PHOTO_URL_PREFIX, photoKey, thumbKey } from "@/lib/photo-rules";
 import { putPhoto } from "@/lib/photo-store";
 import { productFieldErrors, productFormSchema, slugify, type ProductField } from "@/lib/product-schema";
 
@@ -49,6 +49,7 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
     slug: String(formData.get("slug") ?? ""),
     description: String(formData.get("description") ?? ""),
     price: String(formData.get("price") ?? ""),
+    category: String(formData.get("category") ?? ""),
   };
   const echo = { ...values, active: formData.get("active") === "on" ? "on" : "" };
 
@@ -68,7 +69,7 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
   if (!slug) {
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: { slug: "Please enter a web address." }, values: echo };
   }
-  const row = { name: p.name, slug, description: p.description, price_sgd: p.price, active: p.active };
+  const row = { name: p.name, slug, description: p.description, price_sgd: p.price, active: p.active, category: p.category };
 
   const { data: clash } = await owner.db.from("products").select("id").eq("slug", slug).maybeSingle();
   if (clash && (clash as { id: string }).id !== id) {
@@ -175,8 +176,18 @@ export async function uploadPhoto(_prev: PhotoFormState, formData: FormData): Pr
   const slug = (product as { slug: string }).slug;
   const key = photoKey(slug, createHash("sha256").update(bytes).digest("hex"), type.ext);
 
+  // Optional 600 px grid copy made by the browser: WebP only, at most 1 MB.
+  const thumbFile = formData.get("thumb");
+  let thumb: Uint8Array | null = null;
+  if (thumbFile instanceof File && thumbFile.size > 0 && thumbFile.size <= 1024 * 1024) {
+    const thumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
+    if (detectPhotoType(thumbBytes)?.ext === "webp") thumb = thumbBytes;
+  }
+
   try {
     await putPhoto(key, bytes, type.contentType);
+    // Without a copy, the photo route serves the full photo in the grid.
+    if (thumb) await putPhoto(thumbKey(key), thumb, "image/webp");
   } catch (e) {
     console.error(JSON.stringify({ event: "admin_photo_upload_failed", error: (e as Error).name }));
     return { status: "error", message: "The photo could not be uploaded. Please try again." };

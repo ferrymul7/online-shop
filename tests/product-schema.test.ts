@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { csvCell, productFormSchema, slugify, toCsv } from "../lib/product-schema";
 
-const valid = { name: "Pink Halo", slug: "", description: "", price: "98", active: true };
+const valid = { name: "Pink Halo", slug: "", description: "", price: "98", active: true, category: "seasonal" };
 
 describe("slugify", () => {
   it("makes web addresses like the seeded ones", () => {
@@ -30,6 +30,12 @@ describe("product form", () => {
       expect(productFormSchema.safeParse({ ...valid, slug }).success, slug).toBe(false);
     }
     expect(productFormSchema.safeParse({ ...valid, slug: "PINK-HALO" }).success).toBe(true); // lowercased
+  });
+
+  it("needs a known category", () => {
+    expect(productFormSchema.safeParse({ ...valid, category: "condolences" }).success).toBe(true);
+    expect(productFormSchema.safeParse({ ...valid, category: "weddings" }).success).toBe(false);
+    expect(productFormSchema.safeParse({ ...valid, category: "" }).success).toBe(false);
   });
 
   it("rejects unknown fields", () => {

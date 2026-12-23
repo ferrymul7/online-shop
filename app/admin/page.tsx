@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { requireOwnerPage } from "@/lib/admin-auth";
+import { categoryBySlug } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
 import { moveProduct, setActive } from "./actions";
 import styles from "./admin.module.css";
 import { SignOutButton } from "./SignOutButton";
-import { isBucketPhoto } from "@/lib/photo-rules";
+import { isBucketPhoto, thumbUrl } from "@/lib/photo-rules";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -18,6 +19,7 @@ type Row = {
   photo_url: string | null;
   active: boolean;
   display_order: number;
+  category: string;
 };
 
 export default async function AdminPage(props: PageProps<"/admin">) {
@@ -25,7 +27,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   const { saved, error: errorParam } = await props.searchParams;
   const { data, error } = await owner.db
     .from("products")
-    .select("id, slug, name, price_sgd, photo_url, active, display_order")
+    .select("id, slug, name, price_sgd, photo_url, active, display_order, category")
     .order("display_order")
     .order("name");
   const rows = (data ?? []) as Row[];
@@ -63,6 +65,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
           <tr>
             <th className={styles.hideNarrow}>Photo</th>
             <th>Name</th>
+            <th className={styles.hideNarrow}>Category</th>
             <th>Price</th>
             <th>On shop</th>
             <th>Order</th>
@@ -74,13 +77,14 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             <tr key={r.id} id={`p-${r.id}`} className={r.active ? undefined : styles.hidden}>
               <td className={styles.hideNarrow}>
                 <div className={styles.thumb}>
-                  {r.photo_url && <Image src={r.photo_url} alt="" fill sizes="56px" unoptimized={isBucketPhoto(r.photo_url)} />}
+                  {r.photo_url && <Image src={thumbUrl(r.photo_url)!} alt="" fill sizes="56px" unoptimized={isBucketPhoto(r.photo_url)} />}
                 </div>
               </td>
               <td>
                 {r.name}
                 {!r.active && <span className={styles.badge}> hidden</span>}
               </td>
+              <td className={styles.hideNarrow}>{categoryBySlug(r.category)?.name ?? r.category}</td>
               <td>{formatPrice(r.price_sgd)}</td>
               <td>
                 <form action={setActive} className={styles.inline}>

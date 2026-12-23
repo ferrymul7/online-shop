@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
+import { categoryBySlug } from "@/lib/categories";
 import { getActiveProducts, getProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import styles from "../../catalog.module.css";
@@ -34,11 +35,12 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   const { slug } = await props.params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  const category = categoryBySlug(product.category);
 
   return (
     <main className={styles.main}>
-      <Link href="/" className={styles.back}>
-        &larr; All bouquets
+      <Link href={category ? `/collections/${category.slug}` : "/"} className={styles.back}>
+        &larr; {category ? category.name : "All bouquets"}
       </Link>
       <div className={styles.detail}>
         <div className={styles.photo}>

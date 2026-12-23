@@ -5,7 +5,7 @@ import { todayInSingapore } from "@/lib/order-schema";
 
 export const dynamic = "force-dynamic";
 
-const COLUMNS = ["id", "slug", "name", "description", "price_sgd", "photo_url", "active", "display_order", "updated_at"];
+const COLUMNS = ["id", "slug", "name", "category", "description", "price_sgd", "photo_url", "active", "display_order", "updated_at"];
 
 export async function GET() {
   const result = await checkOwner();

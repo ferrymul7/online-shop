@@ -149,6 +149,15 @@
   font: inherit;
 }
 
+.select {
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
 .form [aria-invalid="true"] {
   border-color: #b3261e;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CATEGORIES } from "@/lib/categories";
 import { useActionState } from "react";
 import { saveProduct, type ProductFormState } from "./actions";
 import styles from "./admin.module.css";
@@ -13,6 +14,7 @@ type Product = {
   price: string;
   active: boolean;
   photo_url: string | null;
+  category: string;
 };
 
 export function ProductForm({ product }: { product: Product | null }) {
@@ -25,8 +27,9 @@ export function ProductForm({ product }: { product: Product | null }) {
           description: product.description,
           price: product.price,
           active: product.active ? "on" : "",
+          category: product.category,
         }
-      : { name: "", slug: "", description: "", price: "", active: "on" },
+      : { name: "", slug: "", description: "", price: "", active: "on", category: "bouquets" },
   };
   const [state, formAction, pending] = useActionState(saveProduct, initial);
   const v = state.values ?? initial.values!;
@@ -66,6 +69,16 @@ export function ProductForm({ product }: { product: Product | null }) {
       <label htmlFor="price">Price (S$)</label>
       <input {...field("price")} type="text" inputMode="decimal" required placeholder="120.00" defaultValue={v.price} />
       {fieldError("price")}
+
+      <label htmlFor="category">Category</label>
+      <select {...field("category")} defaultValue={v.category} className={styles.select}>
+        {CATEGORIES.map((c) => (
+          <option key={c.slug} value={c.slug}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      {fieldError("category")}
 
       <label htmlFor="description">Description</label>
       <textarea {...field("description")} rows={5} maxLength={5000} defaultValue={v.description} />
