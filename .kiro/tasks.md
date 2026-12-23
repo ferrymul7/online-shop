@@ -38,9 +38,9 @@
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 
 - [ ] 7. Admin
-  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done). Owner check, sign-in and sign-out done and tested. To do: create the real owner account and add it to `private.admins` in each environment (owner's email and password needed).
+  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done). Owner check, sign-in and sign-out done and tested. Preview owner: ferry_mulyadi@outlook.sg, waiting for the account to be created (the user sets the password), then add it to `private.admins`.
   - [x] 7.2 Products list and edit form; add, hide/unhide and reorder; owner check in every admin page, server action and the export. Browser test passes locally and on preview.
-  - [ ] 7.3 Photo delivery decided (private bucket + `/photos` route). Upload built and tested locally; 62 Wix photos copied to the bucket and to `photos/` in the repo. To do: user applies the updated preview role policy; then switch preview's photo links (`scripts/photo-urls.sql`) and test on preview.
+  - [x] 7.3 Photo delivery: private bucket + `/photos` route, photos served as stored; upload resized in the browser. 62 Wix photos in the bucket and backed up in `photos/`. Browser tests pass on preview (admin 22, checkout 23, cart 13).
   - [x] 7.4 On save, expire `products` and `product:<slug>` (`revalidateTag(..., { expire: 0 })`). Verified on preview: changes show on the next page view.
   - [x] 7.5 CSV export of products (`/admin/export`, owner only, formula-safe).
   - _Requirements: 1.4, 5.1–5.4, 6.4_
