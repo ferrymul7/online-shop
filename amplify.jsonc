@@ -13,7 +13,8 @@
     "auth": {
       "appName": "sevenpetals",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true,
+        "disableSignUp": true
       }
     }
   }
