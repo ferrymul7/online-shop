@@ -1,0 +1,130 @@
+# Design: sevenpetals.shop on AWS Amplify (Gen 3)
+
+## Overview
+
+Next.js app (App Router, Next.js 16.2 or later) hosted on Amplify Gen 3, Basic plan, in `ap-southeast-2` (Sydney). The catalog lives in the Amplify PostgreSQL backend in the same Region. Pages are cached (ISR) so the database wakes only briefly each day. The cart lives in the browser. One route handler validates Turnstile, re-prices from the database and sends the order email through SES.
+
+```
+Browser ──► Amplify CDN ──► cached catalog pages (ISR, revalidate 3600s)
+   │                              │ (on refresh only)
+   │                              ▼
+   │                       Amplify PostgreSQL (products), ap-southeast-2
+   │
+   ├─ cart: localStorage
+   │
+   └─ POST /api/order ──► Cloudflare Siteverify (Turnstile)
+       (server code,   ──► PostgreSQL (re-price)
+        ap-southeast-2) ──► Amazon SES (ap-southeast-1) ──► owner inbox
+
+Owner ──► /admin (Amplify auth, sign-up off) ──► products CRUD + S3 photo upload (bucket in ap-southeast-2)
+```
+
+## Prerequisites
+
+- AWS CLI v2, latest version, with the `aws amplifygen3` subcommand (`aws amplifygen3 help`).
+- Node.js 24 or later.
+- Finch (or Docker) running, for the local backend (`aws amplifygen3 local run`).
+- AWS CLI region `ap-southeast-2` for every `aws amplifygen3` command.
+
+## Components
+
+### Data model: `products`
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid, PK | |
+| slug | text, unique | URL |
+| name | text | |
+| description | text | |
+| price_sgd | numeric(10,2) | |
+| photo_url | text | S3 object URL |
+| active | boolean, default true | hide without deleting |
+| display_order | int | |
+| updated_at | timestamptz | |
+
+Row-level security:
+- `select`: allowed where `active = true` for anonymous role.
+- `insert/update/delete`: owner only.
+
+### Catalog pages
+- `/` and `/products/[slug]`, server components reading `products`.
+- The scaffold (Next.js 16.5) turns on Cache Components (`cacheComponents: true`). With it, the `revalidate` route segment config is replaced by `'use cache'` with `cacheLife` (revalidate 3600 s) and `cacheTag('products')`. See `node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md`.
+- Admin save calls `revalidatePath('/')` and `revalidatePath('/products/' + slug)` (or `revalidateTag('products')`).
+- *To verify on preview in Task 3:* Amplify's SSR docs list ISR and `revalidatePath`/`revalidateTag` as supported but don't mention Cache Components. Fallback: set `cacheComponents: false` and use `export const revalidate = 3600`.
+- Photos as WebP, ~200 KB, via `next/image`.
+
+### Cart
+- Client component with React context + localStorage.
+- Stores `{ productId, qty }` only; display data comes from the page.
+
+### Checkout form `/checkout`
+- Fields from Requirement 3.1, plus hidden honeypot `company` field.
+- Turnstile widget (Managed), site key from `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Sends JSON `{ customer, items: [{productId, qty}], turnstileToken, company }`.
+
+### Order route `app/api/order/route.ts`
+1. Reject if `company` (honeypot) is non-empty.
+2. POST to `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response`, `remoteip`; 10s timeout. Reject unless `success` and the returned `hostname` is in `TURNSTILE_ALLOWED_HOSTNAMES` for the environment (production: `sevenpetals.shop`; preview: the preview hostname).
+3. Validate input (zod): required fields, delivery date not in the past, qty 1–20.
+4. Load products by id with the backend client SDK; reject missing/inactive; compute totals server-side.
+5. Send email with `@aws-sdk/client-sesv2` `SendEmail`, region `ap-southeast-1` (a cross-Region call from Sydney), From `orders@sevenpetals.shop`, To `ORDER_TO_EMAIL`, Reply-To customer email. HTML + text bodies.
+6. Return `{ ok: true, summary }`.
+
+Credentials: server code runs under the environment's execution role; use `fromNodeProviderChain()`. No keys in code or environment variables.
+
+### Admin `/admin`
+- Amplify auth with `"emailAndPassword": { "enabled": true, "disableSignUp": true }` in `amplify.jsonc`. The owner account is created once from server code (`createServerAdmin`) or the CLI.
+- Check the owner's session in every admin route handler and server action. Don't rely on middleware alone for authorization.
+- Products table view, edit form, photo upload to S3 (presigned PUT from a server route, using `BUCKET_NAME` and `BUCKET_REGION` from the S3 integration).
+
+## Configuration
+
+| Name | Where | Secret |
+|---|---|---|
+| `ORDER_TO_EMAIL` | `aws amplifygen3 var set ORDER_TO_EMAIL` | no |
+| `TURNSTILE_SECRET_KEY` | `aws amplifygen3 var set TURNSTILE_SECRET_KEY --secret` | yes |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | `aws amplifygen3 var set`, per environment | no |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `aws amplifygen3 var set` (needed at build time) | no |
+| `BUCKET_NAME`, `BUCKET_REGION` | set by the S3 integration | no |
+| `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | set by Amplify in every deployment | no |
+
+## Permissions
+
+Each environment has an execution role. In the default `scoped` mode, Amplify limits server code at runtime to what the environment's integrations need, plus backend access, CloudWatch Logs and cache refresh ([Permissions for your app](https://docs.aws.amazon.com/amplify/latest/userguide/add-IAM-roles.html)).
+
+- **S3 photos:** create a private bucket in `ap-southeast-2` and connect it with `aws amplifygen3 integration connect s3 --name photos --id <bucket> --env preview --env production`. This works in `scoped` mode.
+- **SES:** the SES API needs `ses:SendEmail` on the role and the environment in `full` mode. SES SMTP credentials need neither. *Open decision* (see requirements): (a) SES API with `full` mode and an own least-privilege role, or (b) SMTP credentials stored with `--secret`. For (a), start from the `SessionPolicy` of a `scoped` deployment (`aws amplifygen3 deployment get --id <id> --output json`), add `ses:SendEmail` scoped to the `sevenpetals.shop` identity, attach it to an own role per environment, then switch to `full`. The default role's `PowerUserAccess` must not be used in `full` mode.
+
+## External setup
+- **SES:** verify domain `sevenpetals.shop` (DKIM records) in ap-southeast-1; sandbox is fine since mail goes only to the owner's verified address.
+- **Cloudflare:** free account, Turnstile widget for `sevenpetals.shop` and the preview hostname; use Cloudflare test keys in dev.
+
+## Operations
+- **Backend pause:** on Basic, a backend unused for 7 days is paused, and requests don't wake it. Resume with `aws amplifygen3 backend resume`. *Open decision:* keep-alive request, manual resume with an alert, or Pro plan.
+- **Compute allowance:** Basic's 5 vCPU-hours cover builds and server code together. Frequent pushes use it fastest.
+
+## Error handling
+- Turnstile fail → 400, widget reset.
+- Expired token → reset widget, keep form data.
+- SES fail → 502, keep cart, show retry/contact message.
+- Log failures without secrets or customer PII.
+
+## Testing
+- Unit: price recalculation, input validation, honeypot.
+- Integration: Turnstile test keys (always-pass and always-fail). Check which hostname Siteverify returns with test keys and allow it in preview only.
+- SES: send to the owner's verified address from a preview environment.
+- Check the Amplify usage page after the first month.
+
+## References
+- [Amplify pricing and spend limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
+- [Quotas, including Regions with backends](https://docs.aws.amazon.com/amplify/latest/userguide/quotas-chapter.html)
+- [SSR supported features](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-supported-features.html)
+- [Permissions for your app](https://docs.aws.amazon.com/amplify/latest/userguide/add-IAM-roles.html)
+- [Amazon S3 integration](https://docs.aws.amazon.com/amplify/latest/userguide/integrations-amazon-s3.html)
+- [Email and password auth](https://docs.aws.amazon.com/amplify/latest/userguide/backend-auth-password.html)
+- [Amplify backend (pausing)](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-backend.html)
+- [Continuous deployment from Git](https://docs.aws.amazon.com/amplify/latest/userguide/continuous-deployment.html)
+- [Custom domains](https://docs.aws.amazon.com/amplify/latest/userguide/custom-domains.html)
+- [Add server code to your app](https://docs.aws.amazon.com/amplify/latest/userguide/backend-server-code.html)
+- [Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+- [Amazon SES pricing](https://aws.amazon.com/ses/pricing/)

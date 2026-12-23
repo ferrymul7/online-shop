@@ -1,0 +1,61 @@
+# Implementation plan: sevenpetals.shop
+
+- [ ] 1. Project setup
+  - [x] 1.1 Update tools: AWS CLI with `aws amplifygen3`, Node.js 24, Finch running.
+  - [x] 1.2 Create Next.js app (App Router, TypeScript, 16.2 or later); run `aws amplifygen3 local init --type fullstack --app sevenpetals`; commit.
+  - [ ] 1.3 Sign in to the chosen AWS account; first `aws amplifygen3 deploy --region ap-southeast-2` to preview; confirm Basic plan.
+  - [ ] 1.4 Push to GitHub or GitLab; connect with `aws amplifygen3 app edit --git . --git-branch main`.
+  - _Requirements: 6.1, 6.2, 6.5_
+
+- [ ] 2. Backend and data model
+  - [ ] 2.1 Add Amplify backend with PostgreSQL; create `products` table per design.
+  - [ ] 2.2 Add row-level security: anonymous read of active rows, owner-only write.
+  - [ ] 2.3 Seed current bouquets from the live site.
+  - _Requirements: 1.1, 1.5, 5.5_
+
+- [ ] 3. Catalog pages
+  - [ ] 3.1 Home and product pages reading `products`, cached with `'use cache'` + `cacheLife` (1 hour) + `cacheTag`; verify on preview that scheduled and on-demand refresh work, else fall back to `cacheComponents: false` + `revalidate = 3600`.
+  - [ ] 3.2 WebP photos via `next/image`.
+  - _Requirements: 1.1–1.5_
+
+- [ ] 4. Cart
+  - [ ] 4.1 Cart context with localStorage; add, change qty, remove.
+  - [ ] 4.2 Cart page and header badge.
+  - _Requirements: 2.1–2.4_
+
+- [ ] 5. Checkout form
+  - [ ] 5.1 Form fields and client validation.
+  - [ ] 5.2 Turnstile widget (Managed) and honeypot field; reset on expiry.
+  - _Requirements: 3.1, 4.1, 4.5_
+
+- [ ] 6. Order route `/api/order`
+  - [ ] 6.1 Honeypot check and Turnstile Siteverify with hostname check against `TURNSTILE_ALLOWED_HOSTNAMES`.
+  - [ ] 6.2 Input validation (zod) and server-side re-pricing from the database.
+  - [ ] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template.
+  - [ ] 6.4 Confirmation page; clear cart on success only.
+  - [ ] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail.
+  - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
+
+- [ ] 7. Admin
+  - [ ] 7.1 Amplify auth with `disableSignUp: true`; create owner account.
+  - [ ] 7.2 Products list and edit form; hide/unhide and reorder; session check in every admin route and server action.
+  - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT.
+  - [ ] 7.4 `revalidatePath` on save.
+  - [ ] 7.5 CSV export of products.
+  - _Requirements: 1.4, 5.1–5.4, 6.4_
+
+- [ ] 8. Permissions and external setup
+  - [ ] 8.1 Create private photo bucket in ap-southeast-2; connect the S3 integration to preview and production.
+  - [ ] 8.2 Decide SES access (API with `full` mode and own least-privilege role, or SMTP credentials); apply it.
+  - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM).
+  - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
+  - [ ] 8.5 Set `ORDER_TO_EMAIL`.
+  - _Requirements: 3.5, 4.2, 4.3, 4.6_
+
+- [ ] 9. Go live
+  - [ ] 9.1 Test end to end in a preview environment with Turnstile test keys.
+  - [ ] 9.2 Decide and apply the backend-pause mitigation.
+  - [ ] 9.3 Add custom domain `sevenpetals.shop`; decide Route 53 or current DNS.
+  - [ ] 9.4 Switch DNS; check HTTPS.
+  - [ ] 9.5 After month one, check Amplify usage (including builds) against Basic allowances.
+  - _Requirements: 6.1, 6.3_
