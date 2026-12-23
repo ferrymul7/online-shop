@@ -103,5 +103,72 @@ export const faq = {
 
 export const storePolicies = {
   heading: "Our Store Policies",
-  body: "We strive to give our customers a fair, rewarding and enjoyable shopping experience. We conduct business according to the same values, knowing that better service equals loyal customers. Here at Seven Petals we create unique bouquets just for you. All personal information requested will be kept safely for our own use to inform you of promotions and benefits to all customers. Members will also be notified of our new products!",
+  // First three sentences kept from the Wix site; the data sentences were
+  // replaced by the privacy section below (reviewed 2026-12-23).
+  body: "We strive to give our customers a fair, rewarding and enjoyable shopping experience. We conduct business according to the same values, knowing that better service equals loyal customers. Here at Seven Petals we create unique bouquets just for you.",
 };
+
+// Privacy notice under Singapore's Personal Data Protection Act 2012 (PDPA).
+// It describes what this website actually does: keep it in step with the code.
+export const privacy = {
+  heading: "Privacy and your personal data",
+  intro:
+    "Seven Petals follows Singapore's Personal Data Protection Act 2012 (PDPA). This notice explains what personal data we collect, why, and how we look after it.",
+  sections: [
+    {
+      title: "What we collect",
+      body: [
+        "When you place an order, we collect your name, phone number, email address, delivery address, delivery date and any gift message, together with the bouquets you choose. We do not ask for payment card details on this website.",
+      ],
+    },
+    {
+      title: "Why we collect it",
+      body: [
+        "We use your details only to prepare and deliver your order, to contact you about it, and to arrange payment. We do not use them for marketing, we do not send newsletters, and we do not sell or share your details with anyone for their own marketing.",
+      ],
+    },
+    {
+      title: "Your consent",
+      body: [
+        "By placing an order, you agree to us using your details for these purposes. You can withdraw your consent at any time by contacting us. If you withdraw it before your order is delivered, we may not be able to complete the order.",
+      ],
+    },
+    {
+      title: "How this website handles your details",
+      body: [
+        "The website does not keep a copy of your order. When you place an order, your details are sent by email to our order inbox, and the website does not store them in a database. Your shopping cart is kept only in your own browser. We do not create customer accounts.",
+        "Our website records an order reference and technical information for security and troubleshooting, such as the time of a request. These records do not contain your name, phone number, email address or delivery address. Our hosting provider may also keep standard web server logs, which can include your IP address.",
+      ],
+    },
+    {
+      title: "Service providers and transfers outside Singapore",
+      body: [
+        "We use trusted service providers to run the shop: Amazon Web Services hosts the website in Sydney, Australia, and sends order emails from Singapore; Microsoft hosts our email inbox; and Cloudflare provides the security check on the order form, which may process information about your browser and your IP address to stop automated spam. Some of these providers handle data outside Singapore. We choose providers that protect personal data to a standard comparable to the PDPA.",
+      ],
+    },
+    {
+      title: "How long we keep it",
+      body: [
+        "We keep your order details only as long as we need them to fulfil your order and for our business and legal purposes, such as our accounting records, and then delete them.",
+      ],
+    },
+    {
+      title: "Accessing and correcting your data",
+      body: [
+        "You can ask us what personal data we hold about you, how it has been used, or to correct it. Contact us using the details below and we will respond within 30 days.",
+      ],
+    },
+    {
+      title: "Keeping your data safe",
+      body: [
+        "We protect your data with reasonable security measures, including encrypted connections (HTTPS) and access to our systems for authorised staff only. If a data breach occurs that the PDPA requires us to report, we will notify the Personal Data Protection Commission and, where required, the people affected.",
+      ],
+    },
+  ],
+  contactTitle: "Contact our Data Protection Officer",
+  contactBody: "For questions or requests about your personal data, please contact our Data Protection Officer:",
+};
+
+// Short notice on the checkout form, given before details are collected (PDPA).
+export const checkoutPrivacyNotice =
+  "We use your details only to fulfil and deliver your order. The website does not store them; they are sent to our order inbox.";

@@ -141,3 +141,8 @@
     grid-row: 1;
   }
 }
+
+.hint a {
+  color: #8a2d3b;
+  text-decoration: underline;
+}

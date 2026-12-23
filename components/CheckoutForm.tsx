@@ -11,6 +11,7 @@ import { useCart } from "@/lib/cart";
 import { priceCart, type CartProduct } from "@/lib/cart-core";
 import { formatCents } from "@/lib/format";
 import { CONTACT_SENTENCE, PAYMENT_NOTE, SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_TEL } from "@/lib/shop";
+import { checkoutPrivacyNotice } from "@/lib/site-content";
 import {
   addDays,
   customerFieldErrors,
@@ -234,6 +235,10 @@ export function CheckoutForm({ products, siteKey }: Props) {
         </button>
         <p className={styles.hint}>
           We will contact you to confirm your order. {PAYMENT_NOTE} Prices are confirmed when we receive your order.
+        </p>
+        <p className={styles.hint}>
+          {checkoutPrivacyNotice}{" "}
+          <Link href="/store-policies#privacy">How we handle your personal data</Link>
         </p>
       </form>
 
