@@ -86,10 +86,7 @@ export function ProductForm({ product }: { product: Product | null }) {
         </label>
       </div>
 
-      <p className={styles.hint}>
-        Photo: {product?.photo_url ? "kept as it is." : "none yet."} Photo upload comes with the photo storage
-        (Task 7.3).
-      </p>
+      {!product && <p className={styles.hint}>You can add a photo after the product is saved.</p>}
 
       <div className={styles.formActions}>
         <button type="submit" className={styles.button} disabled={pending}>

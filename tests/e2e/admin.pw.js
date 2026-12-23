@@ -109,6 +109,29 @@ async page => {
   const newSlug = decodeURIComponent(new URL(page.url()).searchParams.get('saved') || '');
   log('new product is added with a slug from its name', newSlug.startsWith('e2e-test-bouquet-'), newSlug);
   log('new hidden product is not on the shop', (await page.request.get(base + '/products/' + newSlug)).status() === 404);
+  // Photo upload on the new (hidden) product
+  await page.goto(base + '/admin');
+  await page.getByRole('link', { name: 'Edit ' + testName }).click();
+  const fake = { name: 'not-a-photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('<html>not an image</html>') };
+  await page.getByLabel(/New photo/).setInputFiles(fake);
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await page.getByRole('alert').filter({ hasText: 'JPEG, PNG or WebP' }).waitFor();
+  log('a non-image named .jpg is refused', true);
+  // 2x2 PNG
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
+  await page.getByLabel(/New photo/).setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await page.getByRole('status').filter({ hasText: 'Photo saved' }).waitFor();
+  const csvAfterUpload = await (await page.request.get(base + '/admin/export')).text();
+  const photoLine = csvAfterUpload.split('\r\n').find(l => l.includes(newSlug)) || '';
+  const photoPath = (photoLine.match(/\/photos\/products\/[a-z0-9-]+-[0-9a-f]{10}\.png/) || [''])[0];
+  const served = photoPath ? await page.request.get(base + photoPath) : null;
+  const servedBody = served ? await served.body() : Buffer.alloc(0);
+  log('uploaded photo is stored and served from the bucket',
+    !!served && served.status() === 200 && served.headers()['content-type'] === 'image/png' && servedBody.equals(png),
+    photoPath + ' ' + (served ? served.status() : 'no path'));
+  out.push('CLEANUP_PHOTO ' + photoPath);
+
   await page.goto(base + '/admin/products/new');
   await page.getByLabel('Name').fill('Duplicate');
   await page.getByLabel('Price (S$)').fill('10');

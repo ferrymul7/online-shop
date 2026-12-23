@@ -13,8 +13,14 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL,
     NEXT_PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
   },
+  experimental: {
+    // Photo uploads from /admin go through a server action (4 MB file limit).
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   images: {
-    // Product photos still live on Wix until they move to S3 (Task 7.3).
+    // Product photos are served by /photos/products/... from the private bucket.
+    localPatterns: [{ pathname: "/photos/products/**", search: "" }],
+    // Wix links stay allowed until every environment's products point at /photos.
     remotePatterns: [
       { protocol: "https", hostname: "static.wixstatic.com", pathname: "/media/**", search: "" },
     ],

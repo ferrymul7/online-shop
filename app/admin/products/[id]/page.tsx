@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOwnerPage } from "@/lib/admin-auth";
+import { PhotoForm } from "../../PhotoForm";
 import { ProductForm } from "../../ProductForm";
 import styles from "../../admin.module.css";
 
@@ -31,6 +32,7 @@ export default async function EditProductPage(props: PageProps<"/admin/products/
   return (
     <main className={styles.main}>
       <h1>Edit {p.name}</h1>
+      <PhotoForm productId={p.id} photoUrl={p.photo_url} />
       <ProductForm
         product={{
           id: p.id,

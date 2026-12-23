@@ -182,3 +182,30 @@
     display: none;
   }
 }
+
+.label {
+  margin-top: 0.75rem;
+  font-weight: 500;
+}
+
+.photo {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f3efec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.form + .form {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+}

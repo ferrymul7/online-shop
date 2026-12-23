@@ -54,13 +54,22 @@
         },
         "ForAllValues:StringEquals": {
           "ses:Recipients": [
-            "seven_petals@outlook.com"
+            "fmulyadi76@gmail.com"
           ]
         },
         "Null": {
           "ses:Recipients": "false"
         }
       }
+    },
+    {
+      "Sid": "ProductPhotos",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::372377820193-online-shop/products/*"
     }
   ]
 }

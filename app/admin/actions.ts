@@ -5,11 +5,14 @@
 // signed-in owner (row-level security applies). After a change the catalog cache
 // is expired at once, so customers see it on their next page view.
 
+import { createHash } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkOwner } from "@/lib/admin-auth";
 import { PRODUCTS_TAG, productTag } from "@/lib/catalog";
+import { detectPhotoType, MAX_PHOTO_BYTES, PHOTO_URL_PREFIX, photoKey } from "@/lib/photo-rules";
+import { putPhoto } from "@/lib/photo-store";
 import { productFieldErrors, productFormSchema, slugify, type ProductField } from "@/lib/product-schema";
 
 export type ProductFormState = {
@@ -147,4 +150,40 @@ export async function moveProduct(formData: FormData): Promise<void> {
   }
   refreshCatalog(...changes.map((r) => r.slug));
   redirect(`/admin#p-${id}`);
+}
+
+export type PhotoFormState = { status: "idle" | "saved" | "error"; message?: string; photoUrl?: string | null };
+
+// Upload a new photo for one product (Requirement 5.4). The file is checked by
+// its content, stored under a key made from its hash, and linked on the product.
+export async function uploadPhoto(_prev: PhotoFormState, formData: FormData): Promise<PhotoFormState> {
+  const { owner, error } = await ownerOrError();
+  if (!owner) return { status: "error", message: error };
+
+  const id = String(formData.get("id") ?? "");
+  if (!uuid.safeParse(id).success) return { status: "error", message: "This product could not be found." };
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { status: "error", message: "Please choose a photo." };
+  if (file.size > MAX_PHOTO_BYTES) return { status: "error", message: "Please choose a photo under 4 MB." };
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const type = detectPhotoType(bytes);
+  if (!type) return { status: "error", message: "Please choose a JPEG, PNG or WebP photo." };
+
+  const { data: product } = await owner.db.from("products").select("slug").eq("id", id).maybeSingle();
+  if (!product) return { status: "error", message: "This product could not be found." };
+  const slug = (product as { slug: string }).slug;
+  const key = photoKey(slug, createHash("sha256").update(bytes).digest("hex"), type.ext);
+
+  try {
+    await putPhoto(key, bytes, type.contentType);
+  } catch (e) {
+    console.error(JSON.stringify({ event: "admin_photo_upload_failed", error: (e as Error).name }));
+    return { status: "error", message: "The photo could not be uploaded. Please try again." };
+  }
+  const photoUrl = PHOTO_URL_PREFIX + key;
+  const { error: updateError } = await owner.db.from("products").update({ photo_url: photoUrl }).eq("id", id);
+  if (updateError) return { status: "error", message: "The photo was uploaded but could not be linked. Please try again." };
+  refreshCatalog(slug);
+  return { status: "saved", message: "Photo saved.", photoUrl };
 }
