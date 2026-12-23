@@ -42,9 +42,16 @@ Owner ──► /admin (Amplify auth, sign-up off) ──► products CRUD + S3 
 | display_order | int | |
 | updated_at | timestamptz | |
 
-Row-level security:
-- `select`: allowed where `active = true` for anonymous role.
-- `insert/update/delete`: owner only.
+Row-level security (migration `migrations/20261223025155_create_products.sql`):
+- `select`: anyone (`anon`, `authenticated`) where `active = true`; owners see every row.
+- `insert/update/delete`: owners only.
+- Owners are listed in `private.admins` (not served by the data API) and checked by the `security definer` function `private.is_admin()`. Add the owner per environment after creating the user (see the migration's header comment).
+- `updated_at` is set by a trigger on update.
+- Test: `scripts/test-products-rls.sh` against the local backend (signed out, signed-in non-owner, owner, sign-up refused).
+
+Seed data: `seed.sql` holds the 62 products from the Wix shop, in shop order (`display_order` 10, 20, …), out-of-stock items inactive. It skips existing slugs, so re-running keeps the owner's edits. Apply with `aws amplifygen3 local backend seed` or `aws amplifygen3 backend seed --env <env>`. Descriptions are empty where Wix had none. `photo_url` points at `static.wixstatic.com` until the photos move to S3 (Task 7.3).
+
+Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.json`, or `AWS_AMPLIFY_CONTAINER_RUNTIME=finch` for cloud commands that run containers, such as `backend seed`.
 
 ### Catalog pages
 - `/` and `/products/[slug]`, server components reading `products`.

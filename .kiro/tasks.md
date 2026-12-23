@@ -7,10 +7,10 @@
   - [ ] 1.4 *Deferred:* push to https://github.com/ferrymul7/online-shop is blocked by Code Defender on this laptop. Until then, deploy from the terminal with `aws amplifygen3 deploy --region ap-southeast-2`. Later: push, install the AWS Amplify GitHub App on `ferrymul7`, then `aws amplifygen3 app edit --app sevenpetals --git https://github.com/ferrymul7/online-shop --git-branch main --region ap-southeast-2`.
   - _Requirements: 6.1, 6.2, 6.5_
 
-- [ ] 2. Backend and data model
-  - [ ] 2.1 Add Amplify backend with PostgreSQL; create `products` table per design.
-  - [ ] 2.2 Add row-level security: anonymous read of active rows, owner-only write.
-  - [ ] 2.3 Seed current bouquets from the live site.
+- [x] 2. Backend and data model
+  - [x] 2.1 Add Amplify backend with PostgreSQL; create `products` table per design.
+  - [x] 2.2 Add row-level security: anonymous read of active rows, owner-only write (owners in `private.admins`); public sign-up off. Tested locally and on preview.
+  - [x] 2.3 Seed current bouquets from the live site (`seed.sql`, 62 products; seeded locally and on preview).
   - _Requirements: 1.1, 1.5, 5.5_
 
 - [ ] 3. Catalog pages
@@ -37,9 +37,9 @@
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 
 - [ ] 7. Admin
-  - [ ] 7.1 Amplify auth with `disableSignUp: true`; create owner account.
+  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done in Task 2); create the owner account and add it to `private.admins` in each environment.
   - [ ] 7.2 Products list and edit form; hide/unhide and reorder; session check in every admin route and server action.
-  - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT.
+  - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT; move the seeded Wix photos to S3.
   - [ ] 7.4 `revalidatePath` on save.
   - [ ] 7.5 CSV export of products.
   - _Requirements: 1.4, 5.1–5.4, 6.4_
