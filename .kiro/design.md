@@ -63,8 +63,14 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Photos via `next/image` (`fill`, `sizes`), served as WebP by Amplify's image optimizer. `images.remotePatterns` allows `https://static.wixstatic.com/media/**` until the photos move to S3.
 
 ### Cart
-- Client component with React context + localStorage.
-- Stores `{ productId, qty }` only; display data comes from the page.
+- Browser store in `lib/cart.ts` (`useSyncExternalStore` over localStorage key `sevenpetals.cart.v1`), used by `useCart()` in client components. This replaces the planned React context: one store, no provider, and other tabs stay in sync through the `storage` event.
+- Stores `{ productId, qty }` only; display data comes from the page. `/cart` is a cached server page that passes the active catalog to `CartView`, which joins it with the stored items.
+- Rules in `lib/cart-core.ts` (no React, unit-tested in `tests/cart-core.test.ts`): quantities 1–20 (same as the order route), at most 50 lines, malformed or tampered storage is dropped, duplicates are merged.
+- A cart item whose product is no longer listed shows as unavailable, is left out of the subtotal, and blocks checkout until removed.
+- The subtotal is a guide only ("Prices are confirmed when you place your order"); the order route re-prices from the database.
+- Header badge (`CartBadge`) and "Add to cart" on product pages (`AddToCart`). Both render nothing cart-specific on the server and fill in after hydration, so there are no hydration mismatches.
+- Prices are shown as `S$1,234.50` (`lib/format.ts`).
+- Tests: `npm test` (unit), `scripts/test-cart-e2e.sh [base-url]` (browser, Playwright CLI). Verified locally and on preview: cart changes make no network requests (Requirement 2.4).
 
 ### Checkout form `/checkout`
 - Fields from Requirement 3.1, plus hidden honeypot `company` field.
@@ -120,7 +126,7 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
 - Log failures without secrets or customer PII.
 
 ## Testing
-- Unit: price recalculation, input validation, honeypot.
+- Unit (`npm test`, Vitest): cart rules and price format; to add in Task 6.5: price recalculation, input validation, honeypot.
 - Integration: Turnstile test keys (always-pass and always-fail). Check which hostname Siteverify returns with test keys and allow it in preview only.
 - SES: send to the owner's verified address from a preview environment.
 - Check the Amplify usage page after the first month.

@@ -68,9 +68,3 @@ export function getProduct(slug: string): Promise<Product | null> {
     { tags: [PRODUCTS_TAG, productTag(slug)], revalidate: ONE_HOUR },
   )();
 }
-
-const sgd = new Intl.NumberFormat("en-SG", { style: "currency", currency: "SGD" });
-
-export function formatPrice(price: Product["price_sgd"]): string {
-  return sgd.format(Number(price));
-}

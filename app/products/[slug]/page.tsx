@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPrice, getActiveProducts, getProduct } from "@/lib/catalog";
+import { AddToCart } from "@/components/AddToCart";
+import { getActiveProducts, getProduct } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import styles from "../../catalog.module.css";
 
 // Refresh the cached page at most once an hour (Requirement 1.3).
@@ -54,6 +56,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
           <h1>{product.name}</h1>
           <p className={styles.price}>{formatPrice(product.price_sgd)}</p>
           {product.description && <p className={styles.description}>{product.description}</p>}
+          <AddToCart productId={product.id} productName={product.name} />
         </div>
       </div>
     </main>

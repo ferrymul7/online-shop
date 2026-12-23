@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, getActiveProducts } from "@/lib/catalog";
+import { getActiveProducts } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import styles from "./catalog.module.css";
 
 // Refresh the cached page at most once an hour (Requirement 1.3).

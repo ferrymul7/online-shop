@@ -13,15 +13,15 @@
   - [x] 2.3 Seed current bouquets from the live site (`seed.sql`, 62 products; seeded locally and on preview).
   - _Requirements: 1.1, 1.5, 5.5_
 
-- [ ] 3. Catalog pages (done except the hourly refresh check in 3.1)
+- [x] 3. Catalog pages
   - [x] 3.1 Home and product pages reading `products`. Cache Components failed the on-demand refresh test on preview, so the pages use the fallback: `cacheComponents: false`, `revalidate = 3600`, `unstable_cache` tags. On-demand refresh verified on preview.
-  - [ ] 3.1a Confirm the hourly refresh on preview: the database price of `maison-crimson-blush` was set back to 120 at 11:42 SGT on 2026-12-23 without revalidating; the page should show $120.00 after the first request past 12:42.
+  - [x] 3.1a Confirm the hourly refresh on preview (confirmed at 13:08: the first request returned the stale $122.00 and triggered a refresh; the next one showed $120.00): the database price of `maison-crimson-blush` was set back to 120 at 11:42 SGT on 2026-12-23 without revalidating; the page should show $120.00 after the first request past 12:42.
   - [x] 3.2 WebP photos via `next/image` (served as `image/webp` on preview).
   - _Requirements: 1.1–1.5_
 
-- [ ] 4. Cart
-  - [ ] 4.1 Cart context with localStorage; add, change qty, remove.
-  - [ ] 4.2 Cart page and header badge.
+- [x] 4. Cart
+  - [x] 4.1 Cart store with localStorage (`lib/cart.ts`, `lib/cart-core.ts`); add, change qty, remove; unit tests.
+  - [x] 4.2 Cart page and header badge; browser test `scripts/test-cart-e2e.sh` passes locally and on preview. Prices shown as S$.
   - _Requirements: 2.1–2.4_
 
 - [ ] 5. Checkout form

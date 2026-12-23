@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { CartBadge } from "@/components/CartBadge";
 import styles from "./catalog.module.css";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className={styles.brand}>
             Seven Petals
           </Link>
+          <CartBadge />
         </header>
         {children}
       </body>

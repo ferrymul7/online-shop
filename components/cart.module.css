@@ -1,0 +1,155 @@
+.badgeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+.badge {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #8a2d3b;
+  color: #fff;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.addToCart {
+  margin-top: 1.5rem;
+}
+
+.primary {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: #8a2d3b;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.status {
+  min-height: 1.5em;
+  margin-top: 0.75rem;
+  color: #555;
+}
+
+.status a,
+.link {
+  color: #8a2d3b;
+  text-decoration: underline;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lines {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.thumb {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f3efec;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.lineInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lineName {
+  font-weight: 500;
+}
+
+.lineTotal {
+  min-width: 6rem;
+  text-align: right;
+  font-weight: 500;
+}
+
+.qty select {
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+}
+
+.muted {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.notice {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #fff4e5;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.subtotal {
+  font-size: 1.15rem;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .line {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+
+  .thumb {
+    width: 72px;
+    height: 72px;
+  }
+
+  .lineTotal,
+  .line .link {
+    grid-column: 2 / -1;
+    text-align: left;
+  }
+}
