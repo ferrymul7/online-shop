@@ -32,7 +32,7 @@
 - [x] 6. Order route `/api/order` (email in dry-run until SES is verified, Task 8.3)
   - [x] 6.1 Honeypot check and Turnstile Siteverify with hostname and action checks; test-key results refused unless allowed.
   - [x] 6.2 Input validation (zod) and server-side re-pricing from the database.
-  - [x] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template. Real send not yet tested (dry-run on preview).
+  - [x] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template. Real send verified on preview.
   - [x] 6.4 Confirmation page; clear cart on success only (verified on preview).
   - [x] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail (42 tests); browser test places an order on preview.
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
@@ -48,7 +48,7 @@
 - [ ] 8. Permissions and external setup
   - [x] 8.1 Private photo bucket `372377820193-online-shop` (temporary, test account). No S3 integration: the role grants access in full mode. Production: create a bucket in the personal account and run `scripts/photos-sync.sh push`.
   - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
-  - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM). Identity created; waiting for the 3 DKIM CNAMEs in Wix DNS and for the test recipient's verification link. Then: send one real order on preview, remove `ORDER_EMAIL_MODE`.
+  - [x] 8.3 Verify `sevenpetals.shop` in SES (DKIM verified 2026-12-23). Dry-run removed on preview; real order email delivered to the test recipient. Production: verify the owner inbox (or leave the sandbox) and allow its identity in the production role.
   - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
   - [ ] 8.5 Set `ORDER_TO_EMAIL`.
   - _Requirements: 3.5, 4.2, 4.3, 4.6_
