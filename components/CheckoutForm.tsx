@@ -10,6 +10,7 @@ import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 import { useCart } from "@/lib/cart";
 import { priceCart, type CartProduct } from "@/lib/cart-core";
 import { formatCents } from "@/lib/format";
+import { CONTACT_SENTENCE, PAYMENT_NOTE, SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_TEL } from "@/lib/shop";
 import {
   addDays,
   customerFieldErrors,
@@ -65,7 +66,11 @@ export function CheckoutForm({ products, siteKey }: Props) {
   }
 
   if (!siteKey) {
-    return <p role="alert">Checkout is not available right now. Please contact Seven Petals to order.</p>;
+    return (
+      <p role="alert">
+        Checkout is not available right now. To order, please {CONTACT_SENTENCE}.
+      </p>
+    );
   }
 
   const today = todayInSingapore();
@@ -93,7 +98,7 @@ export function CheckoutForm({ products, siteKey }: Props) {
       },
       items: items.map(({ productId, qty }) => ({ productId, qty })),
       turnstileToken: token ?? "",
-      company: text("company"),
+      company: text("sp_extra"), // sent as `company`, the honeypot key the route checks
     };
 
     const parsed = makeOrderRequestSchema().safeParse(request);
@@ -133,11 +138,11 @@ export function CheckoutForm({ products, siteKey }: Props) {
       setFormError(
         result && !result.ok
           ? result.message
-          : "We couldn't send your order. Your cart is saved. Please try again in a moment, or contact Seven Petals.",
+          : `We couldn't send your order. Your cart is saved. Please try again in a moment, or ${CONTACT_SENTENCE}.`,
       );
     } catch {
       setFormError(
-        "We couldn't reach the shop. Please check your connection and try again. Your cart is saved.",
+        `We couldn't reach the shop. Please check your connection and try again, or ${CONTACT_SENTENCE}. Your cart is saved.`,
       );
     } finally {
       // Each token can be checked once, so get a fresh one for the next attempt.
@@ -208,10 +213,12 @@ export function CheckoutForm({ products, siteKey }: Props) {
           {error("giftMessage")}
         </fieldset>
 
-        {/* Honeypot (Requirement 4.4): hidden from people, often filled in by bots. */}
+        {/* Honeypot (Requirement 4.4): hidden from people, often filled in by bots. The name
+            and label avoid words like "company" that browser autofill would fill in for a
+            real customer, which would silently drop their order. */}
         <div className={styles.honeypot} aria-hidden="true">
-          <label htmlFor="company">Company</label>
-          <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+          <label htmlFor="sp_extra">Leave this field empty</label>
+          <input id="sp_extra" name="sp_extra" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
         <Turnstile ref={turnstile} siteKey={siteKey} onToken={onToken} onError={onTurnstileError} />
@@ -226,7 +233,7 @@ export function CheckoutForm({ products, siteKey }: Props) {
           {submitting ? "Sending your order…" : "Place order"}
         </button>
         <p className={styles.hint}>
-          We will contact you to confirm your order. Prices are confirmed when we receive it.
+          We will contact you to confirm your order. {PAYMENT_NOTE} Prices are confirmed when we receive your order.
         </p>
       </form>
 
@@ -259,7 +266,10 @@ function Confirmation({ summary }: { summary: OrderSummary }) {
   return (
     <section className={styles.confirmation} aria-live="polite">
       <h2>Thank you, {summary.customerName}!</h2>
-      <p>We have received your order for delivery on {date}. We will contact you shortly to confirm it.</p>
+      <p>
+        We have received your order <strong>{summary.reference}</strong> for delivery on {date}. We will contact you
+        shortly to confirm it. {PAYMENT_NOTE}
+      </p>
       <ul>
         {summary.lines.map((line) => (
           <li key={line.name}>
@@ -273,6 +283,10 @@ function Confirmation({ summary }: { summary: OrderSummary }) {
       <p className={styles.total}>
         <span>Total</span>
         <strong>{formatCents(summary.totalCents)}</strong>
+      </p>
+      <p>
+        Questions? Email <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a> or call{" "}
+        <a href={`tel:${SHOP_PHONE_TEL}`}>{SHOP_PHONE}</a>.
       </p>
       <Link href="/">Continue browsing</Link>
     </section>

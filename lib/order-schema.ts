@@ -109,6 +109,7 @@ export function customerFieldErrors(error: z.ZodError): FieldErrors {
 // Response contract of POST /api/order.
 export type OrderSummaryLine = { name: string; qty: number; unitCents: number; lineCents: number };
 export type OrderSummary = {
+  reference: string; // for example SP-261224-7K3Q, shown to the customer and in the email
   customerName: string;
   deliveryDate: string;
   lines: OrderSummaryLine[];

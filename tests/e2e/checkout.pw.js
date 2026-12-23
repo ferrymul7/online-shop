@@ -1,7 +1,8 @@
 // Browser test of the checkout form (Requirements 3.1, 3.2, 4.1, 4.5), run by
 // scripts/test-checkout-e2e.sh. Expects the Turnstile test site key that always
-// passes (1x00000000000000000000AA). Until the order route exists (Task 6), a
-// submit is expected to fail and keep the cart.
+// passes (1x00000000000000000000AA) and an order route that accepts its token
+// (test secret, or ORDER_EMAIL_MODE=dry-run on preview). A failed send is
+// simulated by intercepting the request; the second submit goes to the real route.
 async page => {
   const out = [];
   const log = (name, ok, detail = '') => out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' (' + detail + ')' : ''}`);
@@ -29,7 +30,7 @@ async page => {
   for (const f of fields) if ((await page.getByLabel(f, { exact: true }).count()) !== 1) missing.push(f);
   log('form has every field from Requirement 3.1', missing.length === 0, missing.join(', '));
 
-  const honeypot = page.locator('input[name="company"]');
+  const honeypot = page.locator('input[name="sp_extra"]');
   const box = await honeypot.boundingBox();
   log('honeypot is present but off-screen', (await honeypot.count()) === 1 && box !== null && box.x < 0, JSON.stringify(box));
   log('honeypot is not reachable with Tab', (await honeypot.getAttribute('tabindex')) === '-1');
@@ -72,6 +73,11 @@ async page => {
   await page.getByLabel('Delivery date', { exact: true }).fill(today);
   await page.getByLabel('Delivery address, with postal code', { exact: true }).fill('363 East Coast Road, Singapore 428981');
   await page.getByLabel('Gift message (optional)', { exact: true }).fill('Happy birthday!');
+  // 1. Simulated email failure (502): cart and typed values are kept, widget reset
+  await page.route('**/api/order', route => route.fulfill({
+    status: 502, contentType: 'application/json',
+    body: JSON.stringify({ ok: false, error: 'send_failed', message: "We couldn't send your order. Your cart is saved." }),
+  }));
   const requestPromise = page.waitForRequest(r => r.url().endsWith('/api/order') && r.method() === 'POST');
   await page.getByRole('button', { name: 'Place order' }).click();
   const req = await requestPromise;
@@ -82,17 +88,33 @@ async page => {
     body.items && body.items.length === 1 && Object.keys(body.items[0]).sort().join(',') === 'productId,qty' && body.items[0].qty === 2,
     JSON.stringify(body.items));
   log('request carries the Turnstile token and an empty honeypot', body.turnstileToken.includes('DUMMY') && body.company === '');
-
-  await page.getByRole('alert').filter({ hasText: /couldn|try again/i }).first().waitFor({ timeout: 15000 });
-  log('failed submit shows an error', true, (await page.getByRole('alert').first().innerText()).slice(0, 90));
+  await page.getByRole('alert').filter({ hasText: /couldn/i }).first().waitFor({ timeout: 15000 });
+  log('failed send shows the error', true);
   const cart = await page.evaluate(k => localStorage.getItem(k), cartKey);
-  log('failed submit keeps the cart (Requirement 3.7)', cart !== null && cart.includes('"qty":2'));
+  log('failed send keeps the cart (Requirement 3.7)', cart !== null && cart.includes('"qty":2'));
+  log('form keeps what the customer typed', (await page.getByLabel('Name', { exact: true }).inputValue()) === 'Tan Mei Ling');
   await page.waitForFunction(() => {
     const i = document.querySelector('input[name="cf-turnstile-response"]');
     return i && i.value.length > 0;
   }, null, { timeout: 20000 });
   log('widget is reset and issues a fresh token after the attempt', true);
-  log('form keeps what the customer typed', (await page.getByLabel('Name', { exact: true }).inputValue()) === 'Tan Mei Ling');
+  await page.unroute('**/api/order');
+
+  // 2. Real route: success
+  const responsePromise = page.waitForResponse(r => r.url().endsWith('/api/order'));
+  await page.getByRole('button', { name: 'Place order' }).click();
+  const res = await responsePromise;
+  const result = await res.json();
+  log('order route accepts the order', res.status() === 200 && result.ok === true, res.status() + ' ' + JSON.stringify(result).slice(0, 160));
+  log('route re-prices from the database', result.ok && result.summary.totalCents === 24000 && result.summary.lines[0].unitCents === 12000);
+  await page.getByRole('heading', { name: /Thank you, Tan Mei Ling/ }).waitFor();
+  const confirmation = await page.locator('section').filter({ hasText: 'Thank you' }).innerText();
+  log('confirmation shows reference, total and payment note',
+    /SP-\d{6}-[2-9A-Z]{4}/.test(confirmation) && confirmation.includes('S$240.00') && confirmation.includes('Payment method will be communicated'),
+    confirmation.replace(/\n/g, ' | ').slice(0, 200));
+  const after = await page.evaluate(k => localStorage.getItem(k), cartKey);
+  log('cart is cleared only after success (Requirement 3.6)', after === null);
+  log('header badge shows an empty cart', (await page.getByRole('link', { name: /^Cart/ }).getAttribute('aria-label')) === 'Cart');
 
   await page.evaluate(() => localStorage.clear());
   return out.join('\n');
