@@ -68,6 +68,12 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Repo backup: `photos/products/` (62 WebP copies of the Wix photos, longest side 1600 px, about 128 KB each) and `photos/manifest.json`. `scripts/photos-sync.sh push` uploads the repo copy to a bucket (new environments, restores); `pull` copies the bucket into the repo (back up owner uploads, then commit). `scripts/import-wix-photos.mjs` did the one-off import. `scripts/photo-urls.sql` points products that still use the Wix link at `/photos/...`; `seed.sql` now uses the `/photos/...` links.
 - Role: `ProductPhotos` statement, `s3:GetObject` and `s3:PutObject` on `arn:aws:s3:::372377820193-online-shop/products/*` (no list, no delete).
 
+### Site pages
+- Text copied from the Wix site on 2026-12-23 into `lib/site-content.ts` (edit there): home welcome and About, About Us, Contact, Testimonials (5), FAQ (4 questions), Store Policies. Instagram `https://www.instagram.com/seven_petals.sg`; location "363 East Coast Road, Infini at East Coast, Singapore".
+- Pages: `/` (welcome with photo, bouquets, About, one testimonial, contact), `/about-us`, `/contact` (Contact & support), `/testimonials`, `/faq`, `/store-policies`. Header navigation and a footer with contact details, Instagram and help links on every page.
+- Not copied: the Wix contact and feedback forms (the site stores no messages; email, phone and Instagram instead), the Wix Support template (account log-in, uploads), and Wix stock photos. The shop's own photos are in `public/site/` (static, optimised by the image service; `localPatterns` allows `/site/**` only).
+- Old Wix addresses redirect permanently: `/shop`, `/new-collection` → `/`; `/product-page/:slug` → `/products/:slug`; `/cart-page` → `/cart`; `/support` → `/contact`; `/about` → `/about-us`.
+
 ### Cart
 - Browser store in `lib/cart.ts` (`useSyncExternalStore` over localStorage key `sevenpetals.cart.v1`), used by `useCart()` in client components. This replaces the planned React context: one store, no provider, and other tabs stay in sync through the `storage` event.
 - Stores `{ productId, qty }` only; display data comes from the page. `/cart` is a cached server page that passes the active catalog to `CartView`, which joins it with the stored items.
