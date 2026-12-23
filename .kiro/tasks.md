@@ -29,7 +29,7 @@
   - [x] 5.2 Turnstile widget and honeypot field; refresh on expiry and reset after each attempt. Browser test `scripts/test-e2e.sh checkout` passes locally and on preview (test site key).
   - _Requirements: 3.1, 4.1, 4.5_
 
-- [x] 6. Order route `/api/order` (email in dry-run until SES is verified, Task 8.3)
+- [x] 6. Order route `/api/order`
   - [x] 6.1 Honeypot check and Turnstile Siteverify with hostname and action checks; test-key results refused unless allowed.
   - [x] 6.2 Input validation (zod) and server-side re-pricing from the database.
   - [x] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template. Real send verified on preview.
@@ -45,7 +45,7 @@
   - [x] 7.5 CSV export of products (`/admin/export`, owner only, formula-safe).
   - _Requirements: 1.4, 5.1–5.4, 6.4_
 
-- [ ] 8. Permissions and external setup
+- [x] 8. Permissions and external setup (preview; production setup is part of Task 10)
   - [x] 8.1 Private photo bucket `372377820193-online-shop` (temporary, test account). No S3 integration: the role grants access in full mode. Production: create a bucket in the personal account and run `scripts/photos-sync.sh push`.
   - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
   - [x] 8.3 Verify `sevenpetals.shop` in SES (DKIM verified 2026-12-23). Dry-run removed on preview; real order email delivered to the test recipient. Production: verify the owner inbox (or leave the sandbox) and allow its identity in the production role.
