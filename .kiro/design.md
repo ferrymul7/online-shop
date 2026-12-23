@@ -99,9 +99,14 @@ Public endpoint for anonymous shoppers, so no sign-in; protected by Turnstile, t
 Credentials: server code runs under the environment's execution role; the SES client uses the default Node.js provider chain. No keys in code or environment variables.
 
 ### Admin `/admin`
-- Amplify auth with `"emailAndPassword": { "enabled": true, "disableSignUp": true }` in `amplify.jsonc`. The owner account is created once from server code (`createServerAdmin`) or the CLI.
-- Check the owner's session in every admin route handler and server action. Don't rely on middleware alone for authorization.
-- Products table view, edit form, photo upload to S3 (presigned PUT from a server route, using `BUCKET_NAME` and `BUCKET_REGION` from the S3 integration).
+- Amplify auth with `"emailAndPassword": { "enabled": true, "disableSignUp": true }` in `amplify.jsonc`. The owner account is created per environment with `aws amplifygen3 backend user create --env <env> --email <owner> --email-verified` and added to `private.admins` (see the products migration header).
+- Sign-in: `/admin/sign-in`, browser backend client (`lib/backend-browser.ts`) with `sessionStore: 'cookie'` and `storageKey: 'sevenpetals-admin'`, so the session is a first-party cookie on the shop's host. The backend URL and publishable key reach the browser through `env` in `next.config.ts` (both public).
+- Owner check (`lib/admin-auth.ts`, `server-only`): `createServerAuth` reads the session from the request cookies, then `rpc('is_owner')` (migration `20261223055737_owner_check.sql`, `security definer` over `private.is_admin()`, execute granted to `authenticated` only). Every admin page, every server action and `/admin/export` call it; pages redirect to sign-in (`?reason=not_owner` for a signed-in non-owner), actions refuse, the export returns 401. All admin reads and writes run as the signed-in owner (`webTokenProvider`), so row-level security enforces owner-only writes a second time. Middleware is not used for access.
+- Pages (all `force-dynamic`, `noindex`): product list with photo, price, Hide/Show, ↑/↓ reorder (renumbers `display_order` in steps of 10), Edit; Add product; Edit product (name, price in S$, description, web address, Show on the shop); Download CSV; Sign out. No delete: hiding keeps order history in emails meaningful and is reversible.
+- Server actions (`app/admin/actions.ts`): `saveProduct` (zod rules in `lib/product-schema.ts`; web address from the name when empty; duplicate web address refused before saving, and on the data API's `WRITE_CONFLICT`), `setActive`, `moveProduct`. After a change: `revalidateTag('products', { expire: 0 })` and `revalidateTag('product:<slug>', { expire: 0 })` for the old and new web address. Verified on preview: a price change and a reorder show on the shop on the next page view.
+- CSV export `/admin/export`: all columns, UTF-8 with BOM for Excel, cells starting with `= + - @` prefixed with `'` (formula injection).
+- Photo upload (presigned PUT to S3) is not built yet (Task 7.3): the form keeps the current photo.
+- Tests: `tests/product-schema.test.ts`; browser `scripts/test-e2e.sh admin <url>` with `E2E_OWNER_EMAIL`, `E2E_OTHER_EMAIL`, `E2E_OWNER_PASSWORD` (an owner and a non-owner with the same password, test backends only). It signs in as both, edits and restores a price, hides and shows, moves and restores, adds a hidden test product and downloads the CSV; delete the test product and accounts afterwards.
 
 ## Configuration
 

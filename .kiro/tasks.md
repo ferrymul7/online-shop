@@ -38,11 +38,11 @@
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 
 - [ ] 7. Admin
-  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done in Task 2); create the owner account and add it to `private.admins` in each environment.
-  - [ ] 7.2 Products list and edit form; hide/unhide and reorder; session check in every admin route and server action.
+  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done). Owner check, sign-in and sign-out done and tested. To do: create the real owner account and add it to `private.admins` in each environment (owner's email and password needed).
+  - [x] 7.2 Products list and edit form; add, hide/unhide and reorder; owner check in every admin page, server action and the export. Browser test passes locally and on preview.
   - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT; move the seeded Wix photos to S3.
-  - [ ] 7.4 On save, call `revalidateTag('products', 'max')` (and `productTag(slug)`) from the server action.
-  - [ ] 7.5 CSV export of products.
+  - [x] 7.4 On save, expire `products` and `product:<slug>` (`revalidateTag(..., { expire: 0 })`). Verified on preview: changes show on the next page view.
+  - [x] 7.5 CSV export of products (`/admin/export`, owner only, formula-safe).
   - _Requirements: 1.4, 5.1–5.4, 6.4_
 
 - [ ] 8. Permissions and external setup
