@@ -3,7 +3,7 @@
 - [ ] 1. Project setup
   - [x] 1.1 Update tools: AWS CLI with `aws amplifygen3`, Node.js 24, Finch running.
   - [x] 1.2 Create Next.js app (App Router, TypeScript, 16.2 or later); run `aws amplifygen3 local init --type fullstack --app sevenpetals`; commit.
-  - [ ] 1.3 Sign in to the chosen AWS account; first `aws amplifygen3 deploy --region ap-southeast-2` to preview; confirm Basic plan.
+  - [x] 1.3 Sign in to the chosen AWS account; first `aws amplifygen3 deploy --region ap-southeast-2` to preview; confirm Basic plan.
   - [ ] 1.4 Push to GitHub or GitLab; connect with `aws amplifygen3 app edit --git . --git-branch main`.
   - _Requirements: 6.1, 6.2, 6.5_
 
@@ -59,3 +59,8 @@
   - [ ] 9.4 Switch DNS; check HTTPS.
   - [ ] 9.5 After month one, check Amplify usage (including builds) against Basic allowances.
   - _Requirements: 6.1, 6.3_
+
+- [ ] 10. Move from the test account to the personal account
+  - Test deployment: account 372377820193, ap-southeast-2, app `sevenpetals`, tagged `stage=test`, `cleanup=remove-after-test`.
+  - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS.
+  - [ ] 10.2 In 372377820193: `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
