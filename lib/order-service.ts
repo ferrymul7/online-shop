@@ -159,5 +159,5 @@ function errorName(error: unknown): string {
 // addresses are replaced so customer details never reach the logs.
 export function errorDetail(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
-  return message.replace(/[^\s<>"'@,;:]+@[^\s<>"',;:]+/g, "<email>").slice(0, 300);
+  return message.replace(/[^\s<>"'@,;:/]+@[^\s<>"',;:/]+/g, "<email>").slice(0, 300);
 }
