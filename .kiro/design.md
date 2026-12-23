@@ -74,6 +74,16 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Not copied: the Wix contact and feedback forms (the site stores no messages; email, phone and Instagram instead), the Wix Support template (account log-in, uploads), and Wix stock photos. The shop's own photos are in `public/site/` (static, optimised by the image service; `localPatterns` allows `/site/**` only).
 - Old Wix addresses redirect permanently: `/shop`, `/new-collection` → `/`; `/product-page/:slug` → `/products/:slug`; `/cart-page` → `/cart`; `/support` → `/contact`; `/about` → `/about-us`.
 
+### Categories and browsing
+- `products.category` (migration `20261223083617_product_categories.sql`, check constraint) with the six slugs in `lib/categories.ts`: Bouquets (29), Valentine's Day (5 active), Christmas & seasonal (8), Boxes & arrangements (4), Condolences (7), Gift bags & add-ons (8). The owner picks the category in `/admin`; the CSV export includes it; `seed.sql` carries it.
+- Home: category buttons (one sideways-scrolling row on a phone) and up to 4 products per category with "See all N". `/collections/<slug>` lists one category (unknown slugs 404). Product pages link back to their category. Grid is 2 columns on a phone.
+- Grid photos: each bucket photo has a 600 px copy `<photo>.w600.webp` (about 30 KB, against about 136 KB for the full photo), used by the grid, the cart and the admin list (`thumbUrl`). Uploads make both sizes in the browser; the server checks the copy is WebP and at most 1 MB. A missing copy falls back to the full photo in the photo route. `scripts/make-photo-thumbs.mjs` made the copies for the imported photos; they are in the bucket and in `photos/products/`. First view of the home page on a phone: 9 images, about 210 KB.
+- Phone header: brand and Cart on one row, page links in one sideways-scrolling row. The footer has the Help links and the copyright line only; contact details are on the home page and `/contact`.
+
+### Privacy notice (PDPA)
+- `/store-policies#privacy` (text in `lib/site-content.ts`, `privacy`): what is collected, why, consent and withdrawal, how the website handles details (not stored; cart in the browser; no accounts; logs without customer details, hosting logs may hold IP addresses), service providers and overseas transfer (AWS Sydney and Singapore, Microsoft, Cloudflare), retention, access and correction within 30 days, protection and breach notification, Data Protection Officer contact (shop email and phone). The checkout form shows a short notice with a link before the order is placed. The Wix lines about promotions and members were removed.
+- Keep the notice in step with the code when data handling changes.
+
 ### Cart
 - Browser store in `lib/cart.ts` (`useSyncExternalStore` over localStorage key `sevenpetals.cart.v1`), used by `useCart()` in client components. This replaces the planned React context: one store, no provider, and other tabs stay in sync through the `storage` event.
 - Stores `{ productId, qty }` only; display data comes from the page. `/cart` is a cached server page that passes the active catalog to `CartView`, which joins it with the stored items.
