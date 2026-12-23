@@ -4,7 +4,7 @@
   - [x] 1.1 Update tools: AWS CLI with `aws amplifygen3`, Node.js 24, Finch running.
   - [x] 1.2 Create Next.js app (App Router, TypeScript, 16.2 or later); run `aws amplifygen3 local init --type fullstack --app sevenpetals`; commit.
   - [x] 1.3 Sign in to the chosen AWS account; first `aws amplifygen3 deploy --region ap-southeast-2` to preview; confirm Basic plan.
-  - [ ] 1.4 Push to GitHub or GitLab; connect with `aws amplifygen3 app edit --git . --git-branch main`.
+  - [ ] 1.4 *Deferred:* push to https://github.com/ferrymul7/online-shop is blocked by Code Defender on this laptop. Until then, deploy from the terminal with `aws amplifygen3 deploy --region ap-southeast-2`. Later: push, install the AWS Amplify GitHub App on `ferrymul7`, then `aws amplifygen3 app edit --app sevenpetals --git https://github.com/ferrymul7/online-shop --git-branch main --region ap-southeast-2`.
   - _Requirements: 6.1, 6.2, 6.5_
 
 - [ ] 2. Backend and data model
