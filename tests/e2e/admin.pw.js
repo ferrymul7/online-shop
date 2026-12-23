@@ -51,6 +51,14 @@ async page => {
   log('owner sees every product, hidden ones too', rows >= 62, rows + ' rows');
   log('hidden product is marked', (await page.locator('tbody tr').filter({ hasText: 'hidden' }).count()) >= 1);
 
+  // Shop photos load in the browser (bucket photos are served as stored)
+  await page.goto(base + '/');
+  const firstImg = page.locator('main li img').first();
+  await firstImg.waitFor();
+  await page.waitForFunction(() => { const i = document.querySelector('main li img'); return i && i.complete; });
+  const ok = await firstImg.evaluate(img => img.naturalWidth > 0);
+  log('shop photos load', ok, (await firstImg.getAttribute('src')) || '');
+
   // Edit a price, check the shop, restore it
   const before = await priceOnShop();
   await page.goto(base + '/admin');
@@ -88,14 +96,14 @@ async page => {
   const first = (await names())[0];
   const second = (await names())[1];
   await page.getByRole('button', { name: `Move ${second} up` }).first().click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(n => (document.querySelector('tbody tr td:nth-child(2)')?.textContent || '').trim().startsWith(n), second, { timeout: 20000 }).catch(() => {});
   const moved = await names();
   await page.goto(base + '/');
   const shopFirst = (await page.locator('main li h2').first().innerText()).trim();
   log('move up changes the order in admin and on the shop', moved[0] === second && moved[1] === first && shopFirst === second, `${moved[0]} / shop: ${shopFirst}`);
   await page.goto(base + '/admin');
   await page.getByRole('button', { name: `Move ${second} down` }).first().click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(n => (document.querySelector('tbody tr td:nth-child(2)')?.textContent || '').trim().startsWith(n), first, { timeout: 20000 }).catch(() => {});
   log('move back restores the order', (await names())[0] === first);
 
   // Add a product (hidden), then check it and clean up by hiding
@@ -124,12 +132,15 @@ async page => {
   await page.getByRole('status').filter({ hasText: 'Photo saved' }).waitFor();
   const csvAfterUpload = await (await page.request.get(base + '/admin/export')).text();
   const photoLine = csvAfterUpload.split('\r\n').find(l => l.includes(newSlug)) || '';
-  const photoPath = (photoLine.match(/\/photos\/products\/[a-z0-9-]+-[0-9a-f]{10}\.png/) || [''])[0];
+  const photoPath = (photoLine.match(/\/photos\/products\/[a-z0-9-]+-[0-9a-f]{10}\.(?:webp|jpg|png)/) || [''])[0];
   const served = photoPath ? await page.request.get(base + photoPath) : null;
-  const servedBody = served ? await served.body() : Buffer.alloc(0);
-  log('uploaded photo is stored and served from the bucket',
-    !!served && served.status() === 200 && served.headers()['content-type'] === 'image/png' && servedBody.equals(png),
-    photoPath + ' ' + (served ? served.status() : 'no path'));
+  log('uploaded photo is resized, stored and served from the bucket',
+    !!served && served.status() === 200 && /^image\/(webp|jpeg)$/.test(served.headers()['content-type'] || ''),
+    photoPath + ' ' + (served ? served.status() + ' ' + served.headers()['content-type'] : 'no path'));
+  const thumb = page.locator('img[alt="Current photo"]');
+  await thumb.waitFor();
+  const loaded = await thumb.evaluate(img => img.complete && img.naturalWidth > 0);
+  log('edit page shows the new photo', loaded && ((await thumb.getAttribute('src')) || '').startsWith('/photos/products/'), await thumb.getAttribute('src'));
   out.push('CLEANUP_PHOTO ' + photoPath);
 
   await page.goto(base + '/admin/products/new');

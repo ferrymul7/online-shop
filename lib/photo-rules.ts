@@ -29,3 +29,10 @@ export const PHOTO_URL_PREFIX = "/photos/";
 export function contentTypeForKey(key: string): string {
   return key.endsWith(".png") ? "image/png" : key.endsWith(".jpg") ? "image/jpeg" : "image/webp";
 }
+
+// Amplify's image service loads only static files and allowed remote hosts, not
+// server routes, so bucket photos are served as stored (WebP, at most 1600 px,
+// resized before upload). Pass this to next/image's `unoptimized`.
+export function isBucketPhoto(src: string | null | undefined): boolean {
+  return typeof src === "string" && src.startsWith(PHOTO_URL_PREFIX);
+}

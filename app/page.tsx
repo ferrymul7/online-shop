@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getActiveProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import styles from "./catalog.module.css";
+import { isBucketPhoto } from "@/lib/photo-rules";
 
 // Refresh the cached page at most once an hour (Requirement 1.3).
 export const revalidate = 3600;
@@ -25,6 +26,7 @@ export default async function Home() {
                   {product.photo_url && (
                     <Image
                       src={product.photo_url}
+                      unoptimized={isBucketPhoto(product.photo_url)}
                       alt={product.name}
                       fill
                       sizes="(max-width: 520px) 100vw, (max-width: 1100px) 33vw, 260px"

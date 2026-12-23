@@ -18,8 +18,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "5mb" },
   },
   images: {
-    // Product photos are served by /photos/products/... from the private bucket.
-    localPatterns: [{ pathname: "/photos/products/**", search: "" }],
+    // Bucket photos (/photos/products/...) are served unoptimized: Amplify's image
+    // service can't load from a server route. See lib/photo-rules.ts isBucketPhoto.
+    // An empty list refuses every other local path at /_next/image.
+    localPatterns: [],
     // Wix links stay allowed until every environment's products point at /photos.
     remotePatterns: [
       { protocol: "https", hostname: "static.wixstatic.com", pathname: "/media/**", search: "" },

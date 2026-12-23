@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/format";
 import { moveProduct, setActive } from "./actions";
 import styles from "./admin.module.css";
 import { SignOutButton } from "./SignOutButton";
+import { isBucketPhoto } from "@/lib/photo-rules";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -73,7 +74,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             <tr key={r.id} id={`p-${r.id}`} className={r.active ? undefined : styles.hidden}>
               <td className={styles.hideNarrow}>
                 <div className={styles.thumb}>
-                  {r.photo_url && <Image src={r.photo_url} alt="" fill sizes="56px" />}
+                  {r.photo_url && <Image src={r.photo_url} alt="" fill sizes="56px" unoptimized={isBucketPhoto(r.photo_url)} />}
                 </div>
               </td>
               <td>

@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { MAX_QTY, priceCart, type CartProduct } from "@/lib/cart-core";
 import { formatCents, formatPrice } from "@/lib/format";
 import styles from "./cart.module.css";
+import { isBucketPhoto } from "@/lib/photo-rules";
 
 const QUANTITIES = Array.from({ length: MAX_QTY }, (_, i) => i + 1);
 
@@ -34,6 +35,7 @@ export function CartView({ products }: { products: CartProduct[] }) {
                 {product.photo_url && (
                   <Image
                     src={product.photo_url}
+                    unoptimized={isBucketPhoto(product.photo_url)}
                     alt=""
                     fill
                     sizes="96px"

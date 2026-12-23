@@ -6,6 +6,7 @@ import { AddToCart } from "@/components/AddToCart";
 import { getActiveProducts, getProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import styles from "../../catalog.module.css";
+import { isBucketPhoto } from "@/lib/photo-rules";
 
 // Refresh the cached page at most once an hour (Requirement 1.3).
 export const revalidate = 3600;
@@ -44,6 +45,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
           {product.photo_url && (
             <Image
               src={product.photo_url}
+              unoptimized={isBucketPhoto(product.photo_url)}
               alt={product.name}
               fill
               sizes="(max-width: 720px) 100vw, 540px"
