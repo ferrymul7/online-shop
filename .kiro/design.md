@@ -139,7 +139,13 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
 - **Production:** create a separate role the same way (trust `aws:SourceArn` …`/environment/production`, branches and deployments of production), before production is switched to full mode.
 
 ## External setup
-- **SES:** verify domain `sevenpetals.shop` (DKIM records) in ap-southeast-1; sandbox is fine since mail goes only to the owner's verified address.
+- **SES (ap-southeast-1, test account, created 2026-12-23):** domain identity `sevenpetals.shop` with Easy DKIM (RSA 2048) and email identity `fmulyadi76@gmail.com` (preview test recipient), both tagged `cleanup=remove-after-test`. The account is in the SES sandbox (verified recipients only, 200 emails a day), which is enough for orders that go only to the shop's own inbox; in production, verify `seven_petals@outlook.com` too, or request production access. DKIM records for Wix DNS (host names relative to `sevenpetals.shop`):
+  | Host | Type | Value |
+  |---|---|---|
+  | `mtptxbyueqsw7ru7kcsjbcfjrizp4nz7._domainkey` | CNAME | `mtptxbyueqsw7ru7kcsjbcfjrizp4nz7.dkim.amazonses.com` |
+  | `vcvn2ul52y2b46bhjegsmiz7ixnuoy73._domainkey` | CNAME | `vcvn2ul52y2b46bhjegsmiz7ixnuoy73.dkim.amazonses.com` |
+  | `2zc72awujozf7qkz4imtmqpldhtreh5v._domainkey` | CNAME | `2zc72awujozf7qkz4imtmqpldhtreh5v.dkim.amazonses.com` |
+  No custom MAIL FROM domain: DMARC passes through the aligned DKIM signature, and the domain's SPF (Microsoft 365, `-all`) stays as it is. The domain has no DMARC record; an optional `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:seven_petals@outlook.com` would add reports without changing delivery.
 - **Cloudflare:** free account, Turnstile widget for `sevenpetals.shop` and the preview hostname; use Cloudflare test keys in dev.
 - **Current DNS and email (checked Dec 2026):** the live site runs on Wix, and the domain uses Wix nameservers (`ns8`/`ns9.wixdns.net`). `sevenpetals.shop` redirects to `www.sevenpetals.shop`. Email runs on Microsoft 365: MX `sevenpetals-shop.mail.protection.outlook.com`, SPF `v=spf1 include:spf.protection.outlook.com -all`, and an `MS=` verification TXT record. Any DNS move (Task 9.3) must copy these records first. SES DKIM CNAMEs go in whichever DNS serves the domain. Pick apex or `www` as the canonical host, redirect the other, and list both in `TURNSTILE_ALLOWED_HOSTNAMES` for production.
 

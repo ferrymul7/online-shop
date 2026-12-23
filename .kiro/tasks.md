@@ -48,7 +48,7 @@
 - [ ] 8. Permissions and external setup
   - [x] 8.1 Private photo bucket `372377820193-online-shop` (temporary, test account). No S3 integration: the role grants access in full mode. Production: create a bucket in the personal account and run `scripts/photos-sync.sh push`.
   - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
-  - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM).
+  - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM). Identity created; waiting for the 3 DKIM CNAMEs in Wix DNS and for the test recipient's verification link. Then: send one real order on preview, remove `ORDER_EMAIL_MODE`.
   - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
   - [ ] 8.5 Set `ORDER_TO_EMAIL`.
   - _Requirements: 3.5, 4.2, 4.3, 4.6_
@@ -64,4 +64,4 @@
 - [ ] 10. Move from the test account to the personal account
   - Test deployment: account 372377820193, ap-southeast-2, app `sevenpetals`, tagged `stage=test`, `cleanup=remove-after-test`.
   - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS.
-  - [ ] 10.2 In 372377820193: run `scripts/photos-sync.sh pull` and commit, switch preview back or delete the app first, then delete IAM role `sevenpetals-preview-app-role` and empty and delete bucket `372377820193-online-shop` (all versions); `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
+  - [ ] 10.2 In 372377820193: run `scripts/photos-sync.sh pull` and commit, switch preview back or delete the app first, then delete SES identities `sevenpetals.shop` and `fmulyadi76@gmail.com` in ap-southeast-1, the 3 DKIM CNAMEs if the personal account creates new ones, IAM role `sevenpetals-preview-app-role` and empty and delete bucket `372377820193-online-shop` (all versions); `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
