@@ -86,14 +86,17 @@ Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.js
 - Empty cart, or a cart with unavailable items, shows a message instead of the form. A missing site key shows "Checkout is not available" instead of an unprotected form.
 
 ### Order route `app/api/order/route.ts`
-1. Reject if `company` (honeypot) is non-empty.
-2. POST to `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response`, `remoteip`; 10s timeout. Reject unless `success` and the returned `hostname` is in `TURNSTILE_ALLOWED_HOSTNAMES` for the environment (production: `sevenpetals.shop`; preview: the preview hostname).
-3. Validate input (zod): required fields, delivery date not in the past, qty 1–20.
-4. Load products by id with the backend client SDK; reject missing/inactive; compute totals server-side.
-5. Send email with `@aws-sdk/client-sesv2` `SendEmail`, region `ap-southeast-1` (a cross-Region call from Sydney), From `orders@sevenpetals.shop`, To `ORDER_TO_EMAIL`, Reply-To customer email. HTML + text bodies.
-6. Return `{ ok: true, summary }`.
+Public endpoint for anonymous shoppers, so no sign-in; protected by Turnstile, the honeypot, strict input rules and server-side prices. The route reads at most 16 KB of JSON (415 for another content type, 413 if larger) and wires the real dependencies into `handleOrder` (`lib/order-service.ts`), which unit tests drive with fakes.
+1. Honeypot (`company`, filled from the form field `sp_extra`) non-empty: answer 200 like a success, send nothing (Requirement 4.4).
+2. Turnstile (`lib/turnstile-verify.ts`): Siteverify with `secret`, `response`, `remoteip`; 10 s timeout. Reject (400 `bot_check_failed`) unless `success`, `hostname` in `TURNSTILE_ALLOWED_HOSTNAMES`, and `action` = `order` when present. Cloudflare unreachable or a bad secret: 503. Results from Cloudflare test secrets (`metadata.result_with_testing_key`) are refused unless `TURNSTILE_ALLOW_TEST_KEYS=true` (preview and local only), because a test secret accepts any token.
+3. Input: the shared zod rules (400 `invalid_input` with `fieldErrors`).
+4. Products: loaded by id with the publishable key (`anon`, active only); missing or hidden: 409 `product_unavailable`; lookup error: 503.
+5. Prices and total computed from the database in cents.
+6. Email (`lib/order-email.ts`, `lib/order-mailer.ts`): SES v2 `SendEmail`, region `SES_REGION` (default `ap-southeast-1`), From `ORDER_FROM_EMAIL`, To `ORDER_TO_EMAIL`, Reply-To the customer. Subject, text and HTML; customer text is HTML-escaped and kept out of the subject's line breaks. Failure: 502 `send_failed`. `ORDER_EMAIL_MODE=dry-run` logs instead of sending (preview until SES is verified; never in production).
+7. Success: 200 `{ ok: true, summary }` with an order reference `SP-YYMMDD-XXXX` (Singapore date, 4 unambiguous characters).
+- All responses `cache-control: no-store`. Logs are JSON events (`order_sent`, `order_turnstile_failed`, …) with the reference and reason only, never customer details. Nothing is stored (Requirement 3.8).
 
-Credentials: server code runs under the environment's execution role; use `fromNodeProviderChain()`. No keys in code or environment variables.
+Credentials: server code runs under the environment's execution role; the SES client uses the default Node.js provider chain. No keys in code or environment variables.
 
 ### Admin `/admin`
 - Amplify auth with `"emailAndPassword": { "enabled": true, "disableSignUp": true }` in `amplify.jsonc`. The owner account is created once from server code (`createServerAdmin`) or the CLI.
@@ -113,10 +116,16 @@ Credentials: server code runs under the environment's execution role; use `fromN
 
 ## Permissions
 
-Each environment has an execution role. In the default `scoped` mode, Amplify limits server code at runtime to what the environment's integrations need, plus backend access, CloudWatch Logs and cache refresh ([Permissions for your app](https://docs.aws.amazon.com/amplify/latest/userguide/add-IAM-roles.html)).
+Each environment has an execution role. In the default `scoped` mode, Amplify limits server code at runtime to what the environment's integrations need, plus backend access, CloudWatch Logs and cache refresh ([Permissions for your app](https://docs.aws.amazon.com/amplify/latest/userguide/add-IAM-roles.html)). Sending through the SES API needs `full` mode, so each environment uses its own least-privilege role instead of the Amplify-created one (which has `PowerUserAccess`).
 
-- **S3 photos:** create a private bucket in `ap-southeast-2` and connect it with `aws amplifygen3 integration connect s3 --name photos --id <bucket> --env preview --env production`. This works in `scoped` mode.
-- **SES:** the SES API needs `ses:SendEmail` on the role and the environment in `full` mode. SES SMTP credentials need neither. *Open decision* (see requirements): (a) SES API with `full` mode and an own least-privilege role, or (b) SMTP credentials stored with `--secret`. For (a), start from the `SessionPolicy` of a `scoped` deployment (`aws amplifygen3 deployment get --id <id> --output json`), add `ses:SendEmail` scoped to the `sevenpetals.shop` identity, attach it to an own role per environment, then switch to `full`. The default role's `PowerUserAccess` must not be used in `full` mode.
+- **Decision (option A):** SES API, `full` mode, own role per environment. Preview: `sevenpetals-preview-app-role` (created by the user, 2026-12-23), policy files in `infra/iam/preview-trust.json` and `infra/iam/preview-permissions.json`, IAM Access Analyzer: no findings. Statements:
+  - `amplifygen3:Connect` on the preview branches and `signin:CreateOAuth2Token` (required for a custom role with a backend);
+  - `amplifygen3:StartCacheRevalidation`, `amplifygen3:ResetCache` on preview deployments (on-demand ISR, Task 7.4);
+  - CloudWatch Logs write on `/aws/amplifygen3/sevenpetals/*`, `logs:DescribeLogGroups`;
+  - `ses:SendEmail` only, on identity `sevenpetals.shop` in ap-southeast-1, with `ses:FromAddress` = `orders@sevenpetals.shop` and `ses:Recipients` = the order inbox. (Autopilot and the service reference also list `SendRawEmail` and `SendTemplatedEmail` for this operation; they cover raw and template content, which the route never sends. Confirm at the first real send.)
+- Verified on preview: deployment, migrations, build, database reads, Turnstile, logs and the order route work under this role (session policy `Allow *` in full mode, so the role alone limits the app).
+- **S3 photos (Task 7.3):** the role must also get the bucket actions, because full mode ignores integration scoping.
+- **Production:** create a separate role the same way (trust `aws:SourceArn` …`/environment/production`, branches and deployments of production), before production is switched to full mode.
 
 ## External setup
 - **SES:** verify domain `sevenpetals.shop` (DKIM records) in ap-southeast-1; sandbox is fine since mail goes only to the owner's verified address.

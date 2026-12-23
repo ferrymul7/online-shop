@@ -81,7 +81,7 @@ Acceptance criteria:
 
 ## Open questions
 
-- **SES access.** The S3 photo bucket works in the default `scoped` permission mode through Amplify's first-party S3 integration. Sending through the SES API needs the environment in `full` mode with `ses:SendEmail` on its role, and the default role has `PowerUserAccess`. Choose: (a) SES API, `full` mode, and an own least-privilege role; or (b) SES SMTP credentials stored with `--secret`, keeping `scoped` mode.
+- ~~SES access~~ Decided: SES API, `full` mode, own least-privilege role per environment (see design, Permissions).
 - **Backend pause.** On Basic, Amplify pauses a backend that hasn't been used for 7 days, and a request doesn't wake it; only `aws amplifygen3 backend resume` does. While paused, orders fail and catalog pages stop refreshing. Choose: a scheduled keep-alive request, manual resume with an alert, or the Pro plan ($20/month).
 - **Public photo delivery.** The bucket stays private, but customers and `next/image` must read the photos. Decide how before Task 7.3.
 - Whether DNS moves to Route 53 or stays with the current registrar.

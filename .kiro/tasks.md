@@ -29,12 +29,12 @@
   - [x] 5.2 Turnstile widget and honeypot field; refresh on expiry and reset after each attempt. Browser test `scripts/test-e2e.sh checkout` passes locally and on preview (test site key).
   - _Requirements: 3.1, 4.1, 4.5_
 
-- [ ] 6. Order route `/api/order`
-  - [ ] 6.1 Honeypot check and Turnstile Siteverify with hostname check against `TURNSTILE_ALLOWED_HOSTNAMES`.
-  - [ ] 6.2 Input validation (zod) and server-side re-pricing from the database.
-  - [ ] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template.
-  - [ ] 6.4 Confirmation page; clear cart on success only. (Form side done in Task 5: shows the confirmation and clears the cart only on `ok: true`; verify end to end once the route exists.)
-  - [ ] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail.
+- [x] 6. Order route `/api/order` (email in dry-run until SES is verified, Task 8.3)
+  - [x] 6.1 Honeypot check and Turnstile Siteverify with hostname and action checks; test-key results refused unless allowed.
+  - [x] 6.2 Input validation (zod) and server-side re-pricing from the database.
+  - [x] 6.3 SES SendEmail (ap-southeast-1) with Reply-To; HTML + text template. Real send not yet tested (dry-run on preview).
+  - [x] 6.4 Confirmation page; clear cart on success only (verified on preview).
+  - [x] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail (42 tests); browser test places an order on preview.
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 
 - [ ] 7. Admin
@@ -47,7 +47,7 @@
 
 - [ ] 8. Permissions and external setup
   - [ ] 8.1 Create private photo bucket in ap-southeast-2; connect the S3 integration to preview and production.
-  - [ ] 8.2 Decide SES access (API with `full` mode and own least-privilege role, or SMTP credentials); apply it.
+  - [x] 8.2 SES access: option A (API, `full` mode, own least-privilege role). Applied to preview; production role still to create.
   - [ ] 8.3 Verify `sevenpetals.shop` in SES (DKIM).
   - [ ] 8.4 Create Turnstile widget; set `TURNSTILE_SECRET_KEY` (secret), site key and `TURNSTILE_ALLOWED_HOSTNAMES` per environment.
   - [ ] 8.5 Set `ORDER_TO_EMAIL`.
@@ -64,4 +64,4 @@
 - [ ] 10. Move from the test account to the personal account
   - Test deployment: account 372377820193, ap-southeast-2, app `sevenpetals`, tagged `stage=test`, `cleanup=remove-after-test`.
   - [ ] 10.1 Deploy to the personal account (Tasks 1.3–9 there), then switch DNS.
-  - [ ] 10.2 In 372377820193: `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
+  - [ ] 10.2 In 372377820193: switch preview back or delete the app first, then delete IAM role `sevenpetals-preview-app-role`; `aws amplifygen3 app delete --app sevenpetals --region ap-southeast-2 --yes` (permanent; deletes both environments and the database), then delete any integrations (`aws amplifygen3 integration delete --name <name>`), the photo bucket, the SES identity and the Turnstile test hostname.
