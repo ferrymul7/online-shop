@@ -51,14 +51,16 @@ Row-level security (migration `migrations/20261223025155_create_products.sql`):
 
 Seed data: `seed.sql` holds the 62 products from the Wix shop, in shop order (`display_order` 10, 20, …), out-of-stock items inactive. It skips existing slugs, so re-running keeps the owner's edits. Apply with `aws amplifygen3 local backend seed` or `aws amplifygen3 backend seed --env <env>`. Descriptions are empty where Wix had none. `photo_url` points at `static.wixstatic.com` until the photos move to S3 (Task 7.3).
 
-Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.json`, or `AWS_AMPLIFY_CONTAINER_RUNTIME=finch` for cloud commands that run containers, such as `backend seed`.
+Local development uses Finch: `"containerRuntime": "finch"` in `amplify.local.json`, or `AWS_AMPLIFY_CONTAINER_RUNTIME=finch` for cloud commands that run containers, such as `backend seed`. To start `aws amplifygen3 local run` from a script or agent, detach it fully (`nohup ... < /dev/null & disown`); otherwise its Finch check can fail or the dev server stops when the calling shell exits.
 
 ### Catalog pages
-- `/` and `/products/[slug]`, server components reading `products`.
-- The scaffold (Next.js 16.5) turns on Cache Components (`cacheComponents: true`). With it, the `revalidate` route segment config is replaced by `'use cache'` with `cacheLife` (revalidate 3600 s) and `cacheTag('products')`. See `node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md`.
-- Admin save calls `revalidatePath('/')` and `revalidatePath('/products/' + slug)` (or `revalidateTag('products')`).
-- *To verify on preview in Task 3:* Amplify's SSR docs list ISR and `revalidatePath`/`revalidateTag` as supported but don't mention Cache Components. Fallback: set `cacheComponents: false` and use `export const revalidate = 3600`.
-- Photos as WebP, ~200 KB, via `next/image`.
+- `/` and `/products/[slug]`, server components reading `products` through `lib/catalog.ts` (publishable key, `anon` role, `active = true`).
+- Classic ISR with Cache Components off (`cacheComponents: false` in `next.config.ts`): each page exports `revalidate = 3600`, and the data reads use `unstable_cache` with tags `products` and `product:<slug>` and a 1-hour revalidate.
+- Why not Cache Components: with `'use cache'` + `cacheLife` + `cacheTag`, the home page refreshed after `aws amplifygen3 cache revalidate --tag products`, but the product pages kept serving the build-time partial prerender (`x-nextjs-postponed: 1`) even after `cache purge`, on adapter `@aws-amplifygen3/adapter-nextjs` 1.1.1 and Next.js 16.5.3 (tested on preview, Dec 2026).
+- `generateStaticParams` prerenders every active product at build. A product added later renders on its first visit. Missing or hidden products return 404 (`notFound()`).
+- Admin save (Task 7.4) calls `revalidateTag('products', 'max')` (or `revalidatePath`) from a server action. Verified on preview: after a price change in the database, `aws amplifygen3 cache revalidate --tag products` updated both the home page and the product page within about 10 seconds.
+- Response headers: `cache-control: s-maxage=3600, stale-while-revalidate=31532400`, so a stale copy keeps being served while it refreshes, including when the database is asleep.
+- Photos via `next/image` (`fill`, `sizes`), served as WebP by Amplify's image optimizer. `images.remotePatterns` allows `https://static.wixstatic.com/media/**` until the photos move to S3.
 
 ### Cart
 - Client component with React context + localStorage.

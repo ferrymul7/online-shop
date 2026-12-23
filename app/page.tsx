@@ -1,18 +1,43 @@
-export default function Home() {
+import Image from "next/image";
+import Link from "next/link";
+import { formatPrice, getActiveProducts } from "@/lib/catalog";
+import styles from "./catalog.module.css";
+
+// Refresh the cached page at most once an hour (Requirement 1.3).
+export const revalidate = 3600;
+
+export default async function Home() {
+  const products = await getActiveProducts();
+
   return (
-    <main
-      style={{
-        display: "grid",
-        placeItems: "center",
-        minHeight: "100vh",
-        padding: "2rem",
-        textAlign: "center",
-      }}
-    >
-      <div>
-        <h1>Seven Petals</h1>
-        <p>Our new shop is coming soon.</p>
-      </div>
+    <main className={styles.main}>
+      <h1>Our bouquets</h1>
+      <p className={styles.intro}>Fresh arrangements, made to order in Singapore.</p>
+      {products.length === 0 ? (
+        <p>New bouquets are on their way. Please check back soon.</p>
+      ) : (
+        <ul className={styles.grid}>
+          {products.map((product, index) => (
+            <li key={product.id}>
+              <Link href={`/products/${product.slug}`} className={styles.card}>
+                <div className={styles.photo}>
+                  {product.photo_url && (
+                    <Image
+                      src={product.photo_url}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 520px) 100vw, (max-width: 1100px) 33vw, 260px"
+                      loading={index < 4 ? "eager" : "lazy"}
+                    />
+                  )}
+                </div>
+                <h2 className={styles.name}>{product.name}</h2>
+                <p className={styles.price}>{formatPrice(product.price_sgd)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

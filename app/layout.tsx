@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import styles from "./catalog.module.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,14 +15,24 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Seven Petals",
+  title: {
+    default: "Seven Petals",
+    template: "%s | Seven Petals",
+  },
   description: "Fresh bouquets from Seven Petals, Singapore.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <header className={styles.header}>
+          <Link href="/" className={styles.brand}>
+            Seven Petals
+          </Link>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

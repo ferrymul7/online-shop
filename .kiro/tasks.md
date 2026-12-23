@@ -13,9 +13,10 @@
   - [x] 2.3 Seed current bouquets from the live site (`seed.sql`, 62 products; seeded locally and on preview).
   - _Requirements: 1.1, 1.5, 5.5_
 
-- [ ] 3. Catalog pages
-  - [ ] 3.1 Home and product pages reading `products`, cached with `'use cache'` + `cacheLife` (1 hour) + `cacheTag`; verify on preview that scheduled and on-demand refresh work, else fall back to `cacheComponents: false` + `revalidate = 3600`.
-  - [ ] 3.2 WebP photos via `next/image`.
+- [ ] 3. Catalog pages (done except the hourly refresh check in 3.1)
+  - [x] 3.1 Home and product pages reading `products`. Cache Components failed the on-demand refresh test on preview, so the pages use the fallback: `cacheComponents: false`, `revalidate = 3600`, `unstable_cache` tags. On-demand refresh verified on preview.
+  - [ ] 3.1a Confirm the hourly refresh on preview: the database price of `maison-crimson-blush` was set back to 120 at 11:42 SGT on 2026-12-23 without revalidating; the page should show $120.00 after the first request past 12:42.
+  - [x] 3.2 WebP photos via `next/image` (served as `image/webp` on preview).
   - _Requirements: 1.1–1.5_
 
 - [ ] 4. Cart
@@ -40,7 +41,7 @@
   - [ ] 7.1 Amplify auth with `disableSignUp: true` (done in Task 2); create the owner account and add it to `private.admins` in each environment.
   - [ ] 7.2 Products list and edit form; hide/unhide and reorder; session check in every admin route and server action.
   - [ ] 7.3 Decide public photo delivery; S3 photo upload via presigned PUT; move the seeded Wix photos to S3.
-  - [ ] 7.4 `revalidatePath` on save.
+  - [ ] 7.4 On save, call `revalidateTag('products', 'max')` (and `productTag(slug)`) from the server action.
   - [ ] 7.5 CSV export of products.
   - _Requirements: 1.4, 5.1–5.4, 6.4_
 
