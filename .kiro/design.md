@@ -98,6 +98,7 @@ Each environment has an execution role. In the default `scoped` mode, Amplify li
 ## External setup
 - **SES:** verify domain `sevenpetals.shop` (DKIM records) in ap-southeast-1; sandbox is fine since mail goes only to the owner's verified address.
 - **Cloudflare:** free account, Turnstile widget for `sevenpetals.shop` and the preview hostname; use Cloudflare test keys in dev.
+- **Current DNS and email (checked Dec 2026):** the live site runs on Wix, and the domain uses Wix nameservers (`ns8`/`ns9.wixdns.net`). `sevenpetals.shop` redirects to `www.sevenpetals.shop`. Email runs on Microsoft 365: MX `sevenpetals-shop.mail.protection.outlook.com`, SPF `v=spf1 include:spf.protection.outlook.com -all`, and an `MS=` verification TXT record. Any DNS move (Task 9.3) must copy these records first. SES DKIM CNAMEs go in whichever DNS serves the domain. Pick apex or `www` as the canonical host, redirect the other, and list both in `TURNSTILE_ALLOWED_HOSTNAMES` for production.
 
 ## Operations
 - **Backend pause:** on Basic, a backend unused for 7 days is paused, and requests don't wake it. Resume with `aws amplifygen3 backend resume`. *Open decision:* keep-alive request, manual resume with an alert, or Pro plan.
