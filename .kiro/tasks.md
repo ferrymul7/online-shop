@@ -37,8 +37,8 @@
   - [x] 6.5 Unit tests: re-pricing, validation, honeypot, Turnstile fail (42 tests); browser test places an order on preview.
   - _Requirements: 3.2–3.8, 4.2–4.4, 4.6_
 
-- [ ] 7. Admin
-  - [ ] 7.1 Amplify auth with `disableSignUp: true` (done). Owner check, sign-in and sign-out done and tested. Preview owner: ferry_mulyadi@outlook.sg, waiting for the account to be created (the user sets the password), then add it to `private.admins`.
+- [x] 7. Admin
+  - [x] 7.1 Amplify auth with `disableSignUp: true`; owner check, sign-in and sign-out. Preview owner ferry_mulyadi@outlook.sg created and added to `private.admins`.
   - [x] 7.2 Products list and edit form; add, hide/unhide and reorder; owner check in every admin page, server action and the export. Browser test passes locally and on preview.
   - [x] 7.3 Photo delivery: private bucket + `/photos` route, photos served as stored; upload resized in the browser. 62 Wix photos in the bucket and backed up in `photos/`. Browser tests pass on preview (admin 22, checkout 23, cart 13).
   - [x] 7.4 On save, expire `products` and `product:<slug>` (`revalidateTag(..., { expire: 0 })`). Verified on preview: changes show on the next page view.
