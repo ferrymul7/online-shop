@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className={styles.footerInner}>
         <section>
           <h2>Seven Petals</h2>
-          <p>Boutique florist in east Singapore. Every bouquet is handcrafted personally by Heny Ade Wiharti, from the heart and with love.</p>
+          <p>Boutique florist in east Singapore. Every bouquet is handcrafted personally by our owner-florist, from the heart and with love.</p>
           <p>Online only; self-collection in East Coast by appointment.</p>
         </section>
         <section>
@@ -24,7 +24,7 @@ export function SiteFooter() {
         <section>
           <h2>Help</h2>
           <ul className={styles.footerLinks}>
-            <li><Link href="/about-us">About Heny</Link></li>
+            <li><Link href="/about-us">About our florist</Link></li>
             <li><Link href="/faq">Delivery &amp; ordering FAQ</Link></li>
             <li><Link href="/testimonials">Testimonials</Link></li>
             <li><Link href="/store-policies">Store policies</Link></li>

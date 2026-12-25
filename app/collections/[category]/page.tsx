@@ -60,8 +60,8 @@ export default async function CollectionPage(props: PageProps<"/collections/[cat
       {products.length === 0 ? (
         <p>
           Nothing here at the moment. Please check our other bouquets, or{" "}
-          <a href={whatsappUrl(`Hi Heny, I am looking for ${category.name.toLowerCase()} from Seven Petals.`)} target="_blank" rel="noopener noreferrer">
-            WhatsApp Heny
+          <a href={whatsappUrl(`Hi Seven Petals, I am looking for ${category.name.toLowerCase()} from Seven Petals.`)} target="_blank" rel="noopener noreferrer">
+            WhatsApp us
           </a>{" "}
           for a bespoke arrangement.
         </p>

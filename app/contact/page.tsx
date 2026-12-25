@@ -8,7 +8,7 @@ import styles from "../content.module.css";
 export const metadata: Metadata = {
   title: "Contact Seven Petals Florist, East Singapore",
   description:
-    "Contact Seven Petals, an online-only boutique florist in east Singapore. WhatsApp Heny for bespoke bouquets, flower delivery, weddings, church flowers and condolences.",
+    "Contact Seven Petals, an online-only boutique florist in east Singapore. WhatsApp us for bespoke bouquets, flower delivery, weddings, church flowers and condolences.",
   alternates: { canonical: "/contact" },
 };
 
@@ -28,7 +28,7 @@ export default function ContactPage() {
       <p>WhatsApp us with the occasion, date needed, delivery area or self-collection, budget, colours or flowers you like, and your card message.</p>
       <div className={styles.ctaRow}>
         <a
-          href={whatsappUrl("Hi Heny, I would like to order flowers from Seven Petals.\nOccasion:\nDate needed:\nDelivery area / self-collection:\nBudget:\nColours or flowers I like:\nCard message:")}
+          href={whatsappUrl("Hi Seven Petals, I would like to order flowers from Seven Petals.\nOccasion:\nDate needed:\nDelivery area / self-collection:\nBudget:\nColours or flowers I like:\nCard message:")}
           className={styles.button}
           target="_blank"
           rel="noopener noreferrer"

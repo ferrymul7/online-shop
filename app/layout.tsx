@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 const DESCRIPTION =
-  "Seven Petals is a boutique florist in east Singapore. Heny Ade Wiharti handcrafts every bouquet personally, from the heart and with love. Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace.";
+  "Seven Petals is a boutique florist in east Singapore. Our owner-florist handcrafts every bouquet personally, from the heart and with love. Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -59,7 +59,6 @@ const floristJsonLd = {
   email: SHOP_EMAIL,
   telephone: SHOP_PHONE_TEL,
   sameAs: [INSTAGRAM_URL],
-  founder: { "@type": "Person", name: "Heny Ade Wiharti" },
   areaServed: [
     ...FREE_DELIVERY_AREAS.map((name) => ({ "@type": "Place", name: `${name}, Singapore` })),
     { "@type": "Country", name: "Singapore" },

@@ -91,7 +91,8 @@
 }
 
 .blurb {
-  margin: -0.5rem 0 1rem;
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
   color: #666;
 }
 

@@ -19,7 +19,7 @@ export async function generateStaticParams() {
 }
 
 function fallbackDescription(name: string, categoryName?: string) {
-  return `${name} is handcrafted personally by Heny Ade Wiharti at Seven Petals, a boutique florist in east Singapore${categoryName ? `, in our ${categoryName} collection` : ""}. Made to order from the heart and with love, with a free personalised card message.`;
+  return `${name} is handcrafted personally by our owner-florist at Seven Petals, a boutique florist in east Singapore${categoryName ? `, in our ${categoryName} collection` : ""}. Made to order from the heart and with love, with a free personalised card message.`;
 }
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -111,8 +111,8 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
           <AddToCart productId={product.id} productName={product.name} />
           <p className={styles.whatsappLine}>
             Prefer something bespoke?{" "}
-            <a href={whatsappUrl(`Hi Heny, I like ${product.name} and would like to enquire about a bespoke version.`)} target="_blank" rel="noopener noreferrer">
-              WhatsApp Heny
+            <a href={whatsappUrl(`Hi Seven Petals, I like ${product.name} and would like to enquire about a bespoke version.`)} target="_blank" rel="noopener noreferrer">
+              WhatsApp us
             </a>
           </p>
           <section className={styles.infoPanel} aria-label="Delivery and ordering information">
