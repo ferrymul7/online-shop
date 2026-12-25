@@ -1,0 +1,72 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BackendConnect",
+      "Effect": "Allow",
+      "Action": "amplifygen3:Connect",
+      "Resource": "arn:aws:amplifygen3:ap-south-1:788888954771:app/sevenpetals/environment/production/branch/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "788888954771"
+        }
+      }
+    },
+    {
+      "Sid": "BackendDatabaseToken",
+      "Effect": "Allow",
+      "Action": "signin:CreateOAuth2Token",
+      "Resource": "arn:aws:signin:*:*:service-principal/amplifygen3.amazonaws.com"
+    },
+    {
+      "Sid": "CacheRefresh",
+      "Effect": "Allow",
+      "Action": [
+        "amplifygen3:StartCacheRevalidation",
+        "amplifygen3:ResetCache"
+      ],
+      "Resource": "arn:aws:amplifygen3:ap-south-1:788888954771:app/sevenpetals/environment/production/deployment/*"
+    },
+    {
+      "Sid": "WriteAppLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-south-1:788888954771:log-group:/aws/amplifygen3/sevenpetals/*"
+    },
+    {
+      "Sid": "DescribeLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "arn:aws:logs:ap-south-1:788888954771:log-group:*"
+    },
+    {
+      "Sid": "SendOrderEmail",
+      "Effect": "Allow",
+      "Action": "ses:SendEmail",
+      "Resource": [
+        "arn:aws:ses:ap-south-1:788888954771:identity/sevenpetals.shop",
+        "arn:aws:ses:ap-south-1:788888954771:identity/seven_petals@outlook.com",
+        "arn:aws:ses:ap-south-1:788888954771:identity/ferry_mulyadi@yahoo.com",
+        "arn:aws:ses:ap-south-1:788888954771:configuration-set/sevenpetals-events"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ses:FromAddress": "orders@sevenpetals.shop"
+        }
+      }
+    },
+    {
+      "Sid": "ProductPhotos",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::788888954771-online-shop/products/*"
+    }
+  ]
+}
