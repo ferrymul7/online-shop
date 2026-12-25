@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { trackEvent } from "@/components/Analytics";
 import { useCart } from "@/lib/cart";
 import { MAX_QTY } from "@/lib/cart-core";
 import styles from "./cart.module.css";
@@ -18,6 +19,7 @@ export function AddToCart({ productId, productName }: { productId: string; produ
       return;
     }
     add(productId);
+    trackEvent("add_to_cart", { item_name: productName });
     setMessage(`${productName} added to your cart.`);
   }
 

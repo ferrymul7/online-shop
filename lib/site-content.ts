@@ -160,13 +160,14 @@ export const privacy = {
       title: "How this website handles your details",
       body: [
         "The website does not keep a copy of your order. When you place an order, your details are sent by email to our order inbox, and the website does not store them in a database. Your shopping cart is kept only in your own browser. We do not create customer accounts.",
+        "We use Google Analytics to understand how visitors use the website, such as which pages and bouquets are viewed and whether visitors tap our WhatsApp or phone links. Google Analytics uses cookies and collects information such as your device, browser and approximate location; it does not receive your name, phone number, email address, delivery address or order details from us. You can block or delete cookies in your browser settings.",
         "Our website records an order reference and technical information for security and troubleshooting, such as the time of a request. These records do not contain your name, phone number, email address or delivery address. Our hosting provider may also keep standard web server logs, which can include your IP address.",
       ],
     },
     {
       title: "Service providers and transfers outside Singapore",
       body: [
-        "We use trusted service providers to run the shop: Amazon Web Services hosts the website in Sydney, Australia, and sends order emails from Singapore; Microsoft hosts our email inbox; and Cloudflare provides the security check on the order form, which may process information about your browser and your IP address to stop automated spam. Some of these providers handle data outside Singapore. We choose providers that protect personal data to a standard comparable to the PDPA.",
+        "We use trusted service providers to run the shop: Amazon Web Services hosts the website in Sydney, Australia, and sends order emails from Singapore; Microsoft hosts our email inbox; and Google provides website analytics; and Cloudflare provides the security check on the order form, which may process information about your browser and your IP address to stop automated spam. Some of these providers handle data outside Singapore. We choose providers that protect personal data to a standard comparable to the PDPA.",
       ],
     },
     {
