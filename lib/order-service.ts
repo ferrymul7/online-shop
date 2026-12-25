@@ -12,7 +12,7 @@
 // Nothing is stored (Requirement 3.8).
 
 import { toCents } from "./cart-core";
-import { buildOrderEmail, type OrderEmail } from "./order-email";
+import { buildCustomerOrderEmail, buildOrderEmail, type OrderEmail } from "./order-email";
 import {
   customerFieldErrors,
   makeOrderRequestSchema,
@@ -29,7 +29,7 @@ export type OrderDeps = {
   checkTurnstile: TurnstileCheck;
   // Returns the requested products that exist and are active.
   loadActiveProducts: (ids: string[]) => Promise<PricedProduct[]>;
-  sendEmail: (email: OrderEmail & { replyTo: string }) => Promise<void>;
+  sendEmail: (email: OrderEmail & { replyTo: string; customerCopy?: OrderEmail & { to: string } }) => Promise<void>;
   now?: () => Date;
   makeReference?: (now: Date) => string;
   log?: (event: string, detail?: Record<string, unknown>) => void;
@@ -131,7 +131,8 @@ export async function handleOrder(raw: unknown, remoteIp: string | null, deps: O
   // 6. Email (Requirements 3.5, 3.7)
   const email = buildOrderEmail({ reference, customer, lines, totalCents, receivedAt: now });
   try {
-    await deps.sendEmail({ ...email, replyTo: customer.email });
+    const customerCopy = buildCustomerOrderEmail({ reference, customer, lines, totalCents, receivedAt: now });
+    await deps.sendEmail({ ...email, replyTo: customer.email, customerCopy: { ...customerCopy, to: customer.email } });
   } catch (error) {
     log("order_email_failed", { reference, error: errorName(error), detail: errorDetail(error) });
     return fail(

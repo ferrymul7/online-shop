@@ -159,7 +159,7 @@ export const privacy = {
     {
       title: "How this website handles your details",
       body: [
-        "The website does not keep a copy of your order. When you place an order, your details are sent by email to our order inbox, and the website does not store them in a database. Your shopping cart is kept only in your own browser. We do not create customer accounts.",
+        "The website does not keep a copy of your order. When you place an order, your details are sent by email to our order inbox, with a copy to your email address, and the website does not store them in a database. Your shopping cart is kept only in your own browser. We do not create customer accounts.",
         "We use Google Analytics to understand how visitors use the website, such as which pages and bouquets are viewed and whether visitors tap our WhatsApp or phone links. Google Analytics uses cookies and collects information such as your device, browser and approximate location; it does not receive your name, phone number, email address, delivery address or order details from us. You can block or delete cookies in your browser settings.",
         "Our website records an order reference and technical information for security and troubleshooting, such as the time of a request. These records do not contain your name, phone number, email address or delivery address. Our hosting provider may also keep standard web server logs, which can include your IP address.",
       ],

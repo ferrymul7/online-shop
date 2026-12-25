@@ -4,7 +4,7 @@
 
 import { formatCents } from "./format";
 import type { Customer, OrderSummaryLine } from "./order-schema";
-import { PAYMENT_NOTE } from "./shop";
+import { ORDER_CONFIRMATION_NOTE, PAYMENT_NOTE, SHOP_EMAIL, SHOP_PHONE } from "./shop";
 
 export type OrderEmail = { subject: string; text: string; html: string };
 
@@ -56,7 +56,7 @@ export function buildOrderEmail({ reference, customer, lines, totalCents, receiv
     `Received: ${received} (Singapore time)`,
     "",
     `Delivery date: ${delivery}`,
-    "Delivery address:",
+    "Delivery recipient, address and postal code:",
     customer.address,
     "",
     `Customer: ${oneLine(customer.name)}`,
@@ -108,5 +108,65 @@ ${rows}
 The customer was told: &ldquo;${e(PAYMENT_NOTE)}&rdquo; Reply to this email to answer the customer.</p>
 </body></html>`;
 
+  return { subject, text, html };
+}
+
+
+export function buildCustomerOrderEmail({ reference, customer, lines, totalCents }: OrderEmailInput): OrderEmail {
+  const delivery = formatDeliveryDate(customer.deliveryDate);
+  const subject = oneLine(`Seven Petals: we received your order ${reference}`).slice(0, 200);
+  const itemLines = lines.map(
+    (l) => `- ${l.qty} x ${oneLine(l.name)} @ ${formatCents(l.unitCents)} = ${formatCents(l.lineCents)}`,
+  );
+  const text = [
+    `Thank you, ${oneLine(customer.name)}!`,
+    "",
+    `We have received your order ${reference} for delivery on ${delivery}.`,
+    ORDER_CONFIRMATION_NOTE,
+    PAYMENT_NOTE,
+    "",
+    "Delivery recipient, address and postal code:",
+    customer.address,
+    "",
+    "Gift message:",
+    customer.giftMessage || "(none)",
+    "",
+    "Items:",
+    ...itemLines,
+    `Total: ${formatCents(totalCents)}`,
+    "",
+    `Questions? WhatsApp or call ${SHOP_PHONE}, or email ${SHOP_EMAIL} with your order reference.`,
+    "",
+    "Seven Petals Florist",
+  ].join("\n");
+  const e = escapeHtml;
+  const multiline = (v: string) => e(v).replace(/\r?\n/g, "<br>");
+  const rows = lines
+    .map(
+      (l) =>
+        `<tr><td style="padding:4px 12px 4px 0">${e(l.name)}</td>` +
+        `<td style="padding:4px 12px;text-align:right">${l.qty}</td>` +
+        `<td style="padding:4px 12px;text-align:right">${e(formatCents(l.unitCents))}</td>` +
+        `<td style="padding:4px 0 4px 12px;text-align:right">${e(formatCents(l.lineCents))}</td></tr>`,
+    )
+    .join("");
+  const html = `<!doctype html>
+<html><body style="font-family:Arial,Helvetica,sans-serif;color:#171717;line-height:1.5">
+<h2 style="margin:0 0 4px">Thank you, ${e(customer.name)}!</h2>
+<p style="margin:0 0 12px">We have received your order <strong>${e(reference)}</strong> for delivery on <strong>${e(delivery)}</strong>.</p>
+<p style="margin:0 0 12px">${e(ORDER_CONFIRMATION_NOTE)} ${e(PAYMENT_NOTE)}</p>
+<h3 style="margin:16px 0 4px">Delivery</h3>
+<p style="margin:0">${multiline(customer.address)}</p>
+<h3 style="margin:16px 0 4px">Gift message</h3>
+<p style="margin:0">${customer.giftMessage ? multiline(customer.giftMessage) : "<em>(none)</em>"}</p>
+<h3 style="margin:16px 0 4px">Items</h3>
+<table style="border-collapse:collapse">
+<tr><th style="text-align:left;padding:4px 12px 4px 0">Bouquet</th><th style="padding:4px 12px">Qty</th><th style="padding:4px 12px">Unit price</th><th style="padding:4px 0 4px 12px">Line total</th></tr>
+${rows}
+<tr><td colspan="3" style="padding:8px 12px 4px 0;border-top:1px solid #ddd"><strong>Total</strong></td><td style="padding:8px 0 4px 12px;border-top:1px solid #ddd;text-align:right"><strong>${e(formatCents(totalCents))}</strong></td></tr>
+</table>
+<p style="margin:16px 0 0;color:#555">Questions? WhatsApp or call ${e(SHOP_PHONE)}, or email ${e(SHOP_EMAIL)} with your order reference.</p>
+<p style="margin:12px 0 0">Seven Petals Florist</p>
+</body></html>`;
   return { subject, text, html };
 }
