@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import {
+  FREE_DELIVERY_AREAS,
+  INSTAGRAM_URL,
+  SHOP_EMAIL,
+  SHOP_PHONE_TEL,
+  SITE_URL,
+} from "@/lib/shop";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,19 +21,73 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Seven Petals is a boutique florist in east Singapore. Heny Ade Wiharti handcrafts every bouquet personally, from the heart and with love. Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Seven Petals",
+    default: "Seven Petals | Boutique Florist in East Singapore — Handcrafted Bouquets & Flower Delivery",
     template: "%s | Seven Petals",
   },
-  description:
-    "Personalized flower arrangements and seasonal bouquets, handcrafted with love in Singapore. Order online from Seven Petals.",
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_SG",
+    url: SITE_URL,
+    siteName: "Seven Petals",
+    title: "Handcrafted bouquets from an east-Singapore boutique florist",
+    description: DESCRIPTION,
+    images: [{ url: "/site/flower-cart.webp", alt: "Seven Petals handcrafted bouquets in east Singapore" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Seven Petals | Boutique Florist in East Singapore",
+    description: DESCRIPTION,
+    images: ["/site/flower-cart.webp"],
+  },
+  robots: { index: true, follow: true },
+};
+
+const floristJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Florist",
+  name: "Seven Petals",
+  url: SITE_URL,
+  description: DESCRIPTION,
+  email: SHOP_EMAIL,
+  telephone: SHOP_PHONE_TEL,
+  sameAs: [INSTAGRAM_URL],
+  founder: { "@type": "Person", name: "Heny Ade Wiharti" },
+  areaServed: [
+    ...FREE_DELIVERY_AREAS.map((name) => ({ "@type": "Place", name: `${name}, Singapore` })),
+    { "@type": "Country", name: "Singapore" },
+  ],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      opens: "09:00",
+      closes: "17:00",
+    },
+  ],
+  makesOffer: [
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Handcrafted bouquets" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Flower delivery in east Singapore" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Wedding and church flowers" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Condolence flowers" } },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en-SG" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(floristJsonLd) }}
+        />
         <SiteHeader />
         {children}
         <SiteFooter />

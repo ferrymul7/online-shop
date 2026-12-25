@@ -118,3 +118,6 @@
     padding-right: 1rem;
   }
 }
+
+.deliveryNote { margin-top: 0.15rem; color: #6b5a55; font-size: 0.85rem; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; }
