@@ -10,7 +10,7 @@ import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 import { useCart } from "@/lib/cart";
 import { priceCart, type CartProduct } from "@/lib/cart-core";
 import { formatCents } from "@/lib/format";
-import { CONTACT_SENTENCE, PAYMENT_NOTE, SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_TEL } from "@/lib/shop";
+import { CONTACT_SENTENCE, ORDER_CONFIRMATION_NOTE, PAYMENT_NOTE, SHOP_EMAIL, SHOP_PHONE, SHOP_PHONE_TEL } from "@/lib/shop";
 import { checkoutPrivacyNotice } from "@/lib/site-content";
 import {
   addDays,
@@ -195,7 +195,7 @@ export function CheckoutForm({ products, siteKey }: Props) {
           />
           {error("deliveryDate")}
 
-          <label className={styles.label} htmlFor="address">Delivery address, with postal code</label>
+          <label className={styles.label} htmlFor="address">Delivery Recipient, address, with postal code and (optional) mobile phone number</label>
           <textarea {...field("address")} autoComplete="street-address" required rows={3} maxLength={500} />
           {error("address")}
 
@@ -234,7 +234,7 @@ export function CheckoutForm({ products, siteKey }: Props) {
           {submitting ? "Sending your order…" : "Place order"}
         </button>
         <p className={styles.hint}>
-          We will contact you to confirm your order. {PAYMENT_NOTE} Prices are confirmed when we receive your order.
+          {ORDER_CONFIRMATION_NOTE} {PAYMENT_NOTE}
         </p>
         <p className={styles.hint}>
           {checkoutPrivacyNotice}{" "}
@@ -272,8 +272,8 @@ function Confirmation({ summary }: { summary: OrderSummary }) {
     <section className={styles.confirmation} aria-live="polite">
       <h2>Thank you, {summary.customerName}!</h2>
       <p>
-        We have received your order <strong>{summary.reference}</strong> for delivery on {date}. We will contact you
-        shortly to confirm it. {PAYMENT_NOTE}
+        We have received your order <strong>{summary.reference}</strong> for delivery on {date}. A copy has been
+        sent to your email address. {ORDER_CONFIRMATION_NOTE} {PAYMENT_NOTE}
       </p>
       <ul>
         {summary.lines.map((line) => (

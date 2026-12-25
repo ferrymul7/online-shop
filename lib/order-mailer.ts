@@ -29,28 +29,40 @@ export function readMailerConfig(env: NodeJS.ProcessEnv = process.env): MailerCo
   };
 }
 
-export async function sendOrderEmail(email: OrderEmail & { replyTo: string }): Promise<void> {
+export async function sendOrderEmail(
+  email: OrderEmail & { replyTo: string; customerCopy?: OrderEmail & { to: string } },
+): Promise<void> {
   const config = readMailerConfig();
   if (config.mode === "dry-run") {
     console.info(JSON.stringify({ event: "order_email_dry_run", bytes: email.html.length + email.text.length }));
     return;
   }
   client ??= new SESv2Client({ region: config.region, maxAttempts: 3 });
-  await client.send(
-    new SendEmailCommand({
-      FromEmailAddress: config.from,
-      Destination: { ToAddresses: [config.to] },
-      ReplyToAddresses: [email.replyTo],
-      Content: {
-        Simple: {
-          Subject: { Data: email.subject, Charset: "UTF-8" },
-          Body: {
-            Text: { Data: email.text, Charset: "UTF-8" },
-            Html: { Data: email.html, Charset: "UTF-8" },
+  const send = (to: string, replyTo: string, content: OrderEmail) =>
+    client!.send(
+      new SendEmailCommand({
+        FromEmailAddress: config.from,
+        Destination: { ToAddresses: [to] },
+        ReplyToAddresses: [replyTo],
+        Content: {
+          Simple: {
+            Subject: { Data: content.subject, Charset: "UTF-8" },
+            Body: {
+              Text: { Data: content.text, Charset: "UTF-8" },
+              Html: { Data: content.html, Charset: "UTF-8" },
+            },
           },
         },
-      },
-    }),
-    { abortSignal: AbortSignal.timeout(15_000) },
-  );
+      }),
+      { abortSignal: AbortSignal.timeout(15_000) },
+    );
+  await send(config.to, email.replyTo, email);
+  if (email.customerCopy) {
+    // A failed customer copy must not fail the order the shop already received.
+    try {
+      await send(email.customerCopy.to, config.to, email.customerCopy);
+    } catch {
+      console.info(JSON.stringify({ event: "customer_copy_email_failed" }));
+    }
+  }
 }

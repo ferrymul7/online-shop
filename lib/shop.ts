@@ -27,6 +27,9 @@ export const SELF_COLLECTION_TEXT =
 export const PAYMENT_NOTE =
   "PayNow, PayLah and PayPal are accepted. Please pay after we confirm your order details and before delivery.";
 
+export const ORDER_CONFIRMATION_NOTE =
+  "Your order is confirmed once our florist follows up with you on WhatsApp to confirm any personalisation, flower selections, delivery timing, recipient details and payment.";
+
 export const CONTACT_SENTENCE = `contact us by email at ${SHOP_EMAIL}, or WhatsApp or call ${SHOP_PHONE}`;
 
 export function whatsappUrl(message?: string) {
