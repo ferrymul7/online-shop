@@ -8,6 +8,7 @@
 
 import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
 import type { OrderEmail } from "./order-email";
+import { errorDetail } from "./order-service";
 
 type MailerConfig = {
   region: string;
@@ -61,8 +62,16 @@ export async function sendOrderEmail(
     // A failed customer copy must not fail the order the shop already received.
     try {
       await send(email.customerCopy.to, config.to, email.customerCopy);
-    } catch {
-      console.info(JSON.stringify({ event: "customer_copy_email_failed" }));
+    } catch (error) {
+      // Same shape as order_email_failed: error name plus the AWS message with
+      // email addresses redacted, so the refusing check is visible in the logs.
+      console.info(
+        JSON.stringify({
+          event: "customer_copy_email_failed",
+          error: error instanceof Error ? error.name : "UnknownError",
+          detail: errorDetail(error),
+        }),
+      );
     }
   }
 }
