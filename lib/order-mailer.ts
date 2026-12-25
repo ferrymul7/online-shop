@@ -42,7 +42,7 @@ export async function sendOrderEmail(
   const send = (to: string, replyTo: string, content: OrderEmail) =>
     client!.send(
       new SendEmailCommand({
-        FromEmailAddress: config.from,
+        FromEmailAddress: config.from.includes("<") ? config.from : `Seven Petals <${config.from}>`,
         Destination: { ToAddresses: [to] },
         ReplyToAddresses: [replyTo],
         Content: {
