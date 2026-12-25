@@ -1,100 +1,127 @@
-// Shop text, copied from the Wix site (www.sevenpetals.shop) on 2026-12-23 and
-// kept as written there. Edit here to change it on the site.
+// Customer-facing shop text. Business facts confirmed with Ferry on 2026-12-25.
+// Online-only boutique florist: no street address is published.
 
-export const INSTAGRAM_URL = "https://www.instagram.com/seven_petals.sg";
-export const INSTAGRAM_HANDLE = "@seven_petals.sg";
-// Online-only shop: no street address is published.
+export { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "./shop";
 
 export const welcome = {
-  heading: "Personalized Blooms:",
-  subheading: "A Floral Experience Crafted with Love",
-  body: "Welcome to our online flower shop, born from a deep passion for blooms! We offer personalized flower arrangements with an exceptional selection of quality products, ensuring a seamless shopping experience. Each bouquet is crafted with care, perfect for celebrating those special moments in life. Explore our unique domes and fresh arrangements, and remember to preorder for the best quality. Every day is a great day to brighten someone's life with flowers!",
-  cta: "Feel free to reach out for more information.",
+  eyebrow: "Seven Petals · Boutique florist, east Singapore",
+  heading: "Handcrafted bouquets from an east-Singapore boutique florist",
+  body: "Every Seven Petals bouquet is crafted personally by Heny Ade Wiharti, from the heart and with love. Enjoy free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace, or S$5–10 off when you self-collect.",
+  reassurance: "Made to order · Personalised card free · PayNow / PayLah / PayPal",
+  cta: "Tell us who the flowers are for, and Heny will craft something personal.",
 };
 
+export const trustPoints = [
+  "Handcrafted personally by Heny",
+  "Based in east Singapore",
+  "Free delivery in selected east-side areas",
+  "Personalised card free",
+  "Small-batch, never mass-produced",
+];
+
+export const occasions = [
+  { title: "Birthday bouquets", body: "Joyful, personalised bouquets to make their day feel truly celebrated.", href: "/collections/bouquets" },
+  { title: "Anniversary & romance", body: "Thoughtful flowers that say what words sometimes cannot.", href: "/collections/bouquets" },
+  { title: "Thank you & congratulations", body: "A graceful way to show appreciation, encouragement or pride.", href: "/collections/arrangements" },
+  { title: "Condolences & sympathy", body: "Gentle, dignified arrangements crafted with compassion.", href: "/collections/condolences" },
+  { title: "Weddings & church celebrations", body: "Personal floral styling for sacred and joyful occasions, quoted case by case.", href: "/contact" },
+  { title: "Seasonal & festive", body: "Christmas wreaths, Valentine’s bouquets, Mother’s Day flowers and limited seasonal designs.", href: "/collections/seasonal" },
+];
+
+export const orderingSteps = [
+  { title: "Choose or dream", body: "Pick a bouquet from the shop, or WhatsApp Heny with your occasion, colours, budget and date." },
+  { title: "We confirm the details", body: "We confirm delivery or self-collection, timing, your free personalised card message and payment by PayNow, PayLah or PayPal." },
+  { title: "Heny handcrafts your flowers", body: "Your arrangement is made personally to order and delivered with care, or prepared for collection in East Coast at the agreed time." },
+];
+
 export const about = {
-  // Home page "About" section
-  home: "At Seven Petals, we believe that every flower tells a story. Founded by a passionate florist, our online store specializes in crafting seasonal bouquets that beautifully convey your heartfelt messages to those you cherish. Each is lovingly handcrafted with meticulous attention, ensuring that it reflects the emotion behind every occasion. We invite you to explore our collection and reach out with any questions or concerns—because your loved ones deserve nothing less than the love and care we pour into every arrangement.",
-  // About Us page
-  page: "Our passion for flowers has brought My Mother and I to starting this online store. At Seven Petals, we guarantee that every single purchase you make will be a seamless process from start to finish. Take a look at our site and get in touch with questions or concerns.",
+  home: "Seven Petals is not a warehouse or a production line. It is a small boutique florist where Heny Ade Wiharti designs and handcrafts every bouquet and arrangement herself, from the heart and with love. She also serves with the florist team at OLPS, arranging flowers for worship and special occasions. That same reverence, patience and attention to detail go into every Seven Petals order.",
+  page: "Meet Heny Ade Wiharti, the florist behind Seven Petals. Heny crafts every bouquet and arrangement personally, from the heart and with love — never mass-produced, never rushed from a shelf.",
+  sections: [
+    {
+      title: "A small boutique florist in east Singapore",
+      body: "From her base in east Singapore, Heny creates seasonal, personalised flowers for birthdays, anniversaries, thank-yous, weddings, church celebrations, condolences and the quiet moments in between. Because she makes each arrangement to order, she takes on a limited number at a time. That allows her to choose flowers carefully, consider the person receiving them, and finish every detail properly.",
+    },
+    {
+      title: "Flowers for worship and special occasions",
+      body: "Heny also serves with the florist team at OLPS, where arranging flowers for worship and special occasions has deepened her belief that flowers can comfort, celebrate and say what words sometimes cannot. Whether the arrangement is for a church celebration, a wedding, a farewell or someone you love, she approaches it with the same reverence, patience and care.",
+    },
+    {
+      title: "How Heny works",
+      body: "Tell Heny the occasion, the colours you love, your budget and when the flowers are needed. Choose a design from the shop as a starting point, or send inspiration for something bespoke. We will confirm delivery or self-collection, your card message and payment, then Heny will handcraft your flowers personally with the freshest seasonal blooms available. Natural flowers vary with the season, so exact stems may differ slightly from photographs; the palette, style and feeling will always be honoured.",
+    },
+    {
+      title: "Delivery and collection",
+      body: "We offer free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace. Islandwide delivery is available outside these areas, with the fee quoted on WhatsApp, and delivery time is arranged individually. Self-collection is in East Coast, by appointment, with S$5–10 off depending on location.",
+    },
+  ],
+  closing: "Thank you for supporting a small, home-based florist. When you order from Seven Petals, you are not buying from a production line — you are entrusting your message to Heny’s hands. She will craft it from the heart and with love.",
 };
 
 export const contact = {
-  heading: "Contact Us",
-  body: "Please don’t hesitate to contact us with any comments, questions, or requests.",
+  heading: "Contact Seven Petals",
+  body: "We are an online-only boutique florist based in east Singapore. Message us on WhatsApp for bespoke bouquets, delivery questions and urgent requests.",
 };
 
-// Only testimonials with a photo are shown.
 export type Testimonial = { quote: string; name: string; photo: string; photoAlt: string };
 
 export const testimonials: { heading: string; subheading: string; items: Testimonial[] } = {
-  heading: "Success Stories",
-  subheading: "Don’t Take Our Word For It",
+  heading: "Kind words",
+  subheading: "What our customers say",
   items: [
     {
-      quote:
-        "Heny thank you very much for the Pretty table flower arrangement... It's lovely. 😍 Thank you also for making an extra table flowers arrangement for us too. 😘 GBU 🙏🏻✝",
+      quote: "Heny thank you very much for the Pretty table flower arrangement... It's lovely. 😍 Thank you also for making an extra table flowers arrangement for us too. 😘 GBU 🙏🏻✝",
       name: "C.",
       photo: "/site/testimonial-1.webp",
-      photoAlt: "Flower bouquet",
+      photoAlt: "Table flower arrangement handcrafted by Heny at Seven Petals",
     },
     {
       quote: "Tengkyuuu juga buat bunganya yang cantik🙏🏻✝",
       name: "R.",
       photo: "/site/testimonial-2.webp",
-      photoAlt: "Pink flower bouquet",
+      photoAlt: "Pink bouquet handcrafted by Seven Petals in Singapore",
     },
     {
       quote: "Thank you for the flowers! Its beautiful! ❤",
       name: "M.",
       photo: "/site/testimonial-3.webp",
-      photoAlt: "Elegant and bold flower bouquet",
+      photoAlt: "Elegant flower bouquet by Seven Petals",
     },
     {
-      quote:
-        "Thank youuuu seven petals for the beautiful flowers.. Our hearts always melt whenever we see your lovely creation❤ We know that the flowers are arranged with all your heart and sincerity.. it shows!! Looking forward to seeing more of your creation😘",
+      quote: "Thank youuuu seven petals for the beautiful flowers.. Our hearts always melt whenever we see your lovely creation❤ We know that the flowers are arranged with all your heart and sincerity.. it shows!! Looking forward to seeing more of your creation😘",
       name: "F.A.",
       photo: "/site/testimonial-4.webp",
-      photoAlt: "Pink flower bouquet",
+      photoAlt: "Pink handcrafted bouquet from Seven Petals, east Singapore",
     },
   ],
 };
 
 export const faq = {
-  heading: "Help Center",
-  subheading: "Everything You Need to Know",
-  intro:
-    "As part of our ongoing commitment to excellent customer services, we’ve compiled a list of frequently asked questions with their accompanying answers. If you’re looking for additional information - get in touch today.",
+  heading: "Delivery & ordering FAQ",
+  subheading: "Frequently asked questions",
+  intro: "Everything you need to know about ordering handcrafted flowers from Seven Petals. If you cannot find your answer, WhatsApp us at +65 8879 7768 during our office hours, Monday–Saturday 9am–5pm, and we will reply as soon as we can.",
   items: [
-    {
-      q: "What is your return policy?",
-      a: ["All bouquets are made at your request however, they are non returnable and non refundable."],
-    },
-    {
-      q: "Do you offer personalised cards?",
-      a: [
-        "Yes! You may leave a message for us when u drop your order or proceed to drop us an email with a screen shot of your order. We will discuss with you on what you would prefer with your bouquet!",
-      ],
-    },
-    {
-      q: "What are the payment options?",
-      a: ["Payment can be made via Paynow, Paylah, Paypal, please do contact us for anymore queries !"],
-    },
-    {
-      q: "How do you order?",
-      steps: [
-        "All bouquets are designed like the picture. However they are not always identical. We strive to try our best to create it as close as possible to the picture.",
-        "Please do state what occasion it is and if you would like a special card with it.",
-        "Quantity, if you are buying bulk please do inform us at least a week before in order for us to prepare for you promptly.",
-        "Please state if it is for delivery or to be picked up and location to be delivered. Special discount for self collections, please do arrange a time with us :) . Delivery fee included in prices stated",
-        "Do give us enough lead time, and we ask for your patience as We are small business. We do appreciate if we can discuss when you may need the bouquet by.",
-      ],
-      a: [
-        "Most of all, thank you for buying from us! We do hope you come again! If there are any more queries, please don't hesitate to contact us!",
-      ],
-    },
+    { q: "How do I order flowers from Seven Petals?", a: ["Choose a bouquet on our website and place your order, or WhatsApp Heny at +65 8879 7768 with your occasion, preferred colours, budget, delivery or collection date and area. We will confirm the details, card message and payment before Heny handcrafts your arrangement."] },
+    { q: "How much notice do you need?", a: ["Please preorder at least 2 days ahead, as every arrangement is handcrafted personally by Heny and flowers are sourced for your order. For urgent requests, WhatsApp us; we may be able to help if flowers are available. Bulk orders need at least 2 weeks’ notice. Wedding and event flowers are quoted case by case; please enquire 1 month ahead."] },
+    { q: "Can I customise a bouquet?", a: ["Yes. Tell us the occasion, recipient, colours, favourite flowers, budget and any flowers to avoid. Heny will advise on seasonal availability and craft something personal within your budget. Bespoke bouquets are quoted according to your budget; there is no published minimum."] },
+    { q: "Will my bouquet look exactly like the photo?", a: ["We recreate each design as closely as possible. Because flowers are natural and seasonal, exact blooms, shades and sizes may vary slightly. We will honour the colour palette, style and overall feeling, and contact you if a major substitution is needed."] },
+    { q: "Can I include a personalised card message?", a: ["Yes, a personalised card message is free. Add your message when ordering, or WhatsApp or email it to us with your order reference. Please check spelling carefully, as we will copy your message as provided."] },
+    { q: "Where do you offer free flower delivery?", a: ["We offer free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace. Islandwide delivery is available outside these areas, with the delivery fee quoted on WhatsApp."] },
+    { q: "When will my flowers be delivered?", a: ["Delivery time is arranged individually on WhatsApp. We will confirm the delivery date and timing with you before payment."] },
+    { q: "Do you offer a self-collection discount?", a: ["Yes. Self-collection in East Coast, by appointment, receives S$5–10 off depending on location. Please arrange a collection time with us in advance so Heny can prepare your flowers freshly."] },
+    { q: "What if the recipient is not home?", a: ["Please ensure the recipient’s name, address and mobile number are correct. If the recipient is not home, we will contact the recipient and you to arrange the best next step. Fresh flowers should not be left in heat for long."] },
+    { q: "Do you deliver to hospitals, churches, funeral homes and event venues?", a: ["Yes, subject to venue rules and timing. Please WhatsApp us with the venue, recipient or event details, delivery timing and contact person, and we will advise on availability and any delivery fee outside our free-delivery areas."] },
+    { q: "What payment methods do you accept?", a: ["We accept PayNow, PayLah and PayPal. Please pay after we confirm your order details and before delivery."] },
+    { q: "Can overseas customers order for delivery in Singapore?", a: ["Yes. WhatsApp or email us with the recipient’s Singapore delivery details and your card message. Payment can be arranged by PayPal."] },
+    { q: "Do you do wedding and church flowers?", a: ["Heny serves with the florist team at OLPS. Wedding, church and event flowers are quoted case by case; please enquire 1 month ahead with your date, venue, colours and budget."] },
+    { q: "Do you accept bulk or corporate orders?", a: ["Yes, subject to capacity, as every arrangement is handcrafted personally. Please contact us at least 2 weeks ahead with quantity, date, delivery area and budget so we can prepare properly."] },
+    { q: "What condolence flowers do you offer?", a: ["We craft condolence bouquets, arrangements and stands with compassion and dignity. Please share the venue, delivery timing, ribbon or card wording and budget. Please preorder at least 2 days ahead; for urgent condolence requests, WhatsApp us and we will do our best to help if flowers are available."] },
+    { q: "How do I care for fresh flowers in Singapore’s weather?", a: ["Keep flowers away from direct sunlight, heat and air-conditioning vents. If arranged in water, top up daily and trim stems at an angle every two days. Remove wilting blooms promptly so the rest last longer. Preserved arrangements should be kept dry and dusted gently."] },
+    { q: "What if my flowers arrive damaged or wilted?", a: ["Because flowers are perishable and made to order, we do not offer refunds for change of mind. If quality is not right, please contact us promptly on WhatsApp with clear photos so we can review what happened fairly."] },
+    { q: "Can I cancel or reschedule?", a: ["As flowers are sourced and handcrafted for your order, please contact us as early as possible if you need to cancel or reschedule. We handle requests case by case, depending on timing and whether flowers have already been sourced or prepared. Peak-season terms will be confirmed before payment."] },
+    { q: "How quickly will you reply?", a: ["During our office hours, Monday–Saturday 9am–5pm, we will reply as soon as we can. WhatsApp +65 8879 7768 is fastest for urgent requests. You can also email seven_petals@outlook.com or message @seven_petals.sg on Instagram."] },
   ] as { q: string; a: string[]; steps?: string[] }[],
-  outro: "Can’t find your question? Have feedback or special requests?",
+  outro: "Can’t find your question?",
 };
 
 export const storePolicies = {

@@ -28,7 +28,7 @@ export function ProductGrid({
                   <Image
                     src={src}
                     unoptimized={isBucketPhoto(src)}
-                    alt={product.name}
+                    alt={`${product.name}, handcrafted by Seven Petals in east Singapore`}
                     fill
                     sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 260px"
                     loading={index < eager ? "eager" : "lazy"}
@@ -37,6 +37,7 @@ export function ProductGrid({
               </div>
               <Name className={styles.name}>{product.name}</Name>
               <p className={styles.price}>{formatPrice(product.price_sgd)}</p>
+              <p className={styles.deliveryNote}>Free delivery in selected east-side areas</p>
             </Link>
           </li>
         );

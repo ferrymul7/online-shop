@@ -181,3 +181,23 @@
   margin: 1.25rem 0 0.35rem;
   font-size: 1rem;
 }
+
+.reassurance { font-weight: 600; color: #8a2d3b; }
+.smallNote { color: #555; font-size: 0.95rem; }
+.ctaRow { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.25rem; }
+.ctaRow .button { margin-top: 0; }
+.secondaryButton { display: inline-block; padding: 0.7rem 1.4rem; border: 1px solid #8a2d3b; border-radius: 6px; color: #8a2d3b; font-weight: 600; background: #fff; }
+.trustStrip { width: 100%; background: #8a2d3b; color: #fff; }
+.trustStrip ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: center; max-width: 1100px; margin: 0 auto; padding: 0.85rem 1rem; list-style: none; font-size: 0.95rem; font-weight: 500; text-align: center; }
+.section { width: 100%; max-width: 1100px; margin: 0 auto; padding: 2.5rem 1rem 0.5rem; line-height: 1.65; }
+.section h2 { margin-bottom: 1rem; font-size: 1.45rem; }
+.section p + p { margin-top: 0.75rem; }
+.occasionGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.occasionCard { display: block; padding: 1.1rem; border: 1px solid #eadfda; border-radius: 12px; background: #fffaf7; }
+.occasionCard:hover { border-color: #8a2d3b; }
+.occasionCard h3 { margin-bottom: 0.4rem; color: #8a2d3b; }
+.steps { margin-left: 1.25rem; }
+.steps li + li { margin-top: 0.75rem; }
+.quoteGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.quoteCard { padding: 1.1rem; border-radius: 12px; background: #f8f5f3; font-style: italic; }
+.quoteCard footer { margin-top: 0.6rem; font-style: normal; font-weight: 600; }

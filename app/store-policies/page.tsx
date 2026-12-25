@@ -17,7 +17,7 @@ export default function StorePoliciesPage() {
 
       <h2>Returns and refunds</h2>
       <p>
-        All bouquets are made at your request however, they are non returnable and non refundable. See the{" "}
+        Because flowers are perishable and made to order, we do not offer refunds for change of mind. If quality is not right, please contact us promptly on WhatsApp with clear photos so we can review what happened fairly. See the{" "}
         <Link href="/faq" className={styles.linkish}>
           FAQ
         </Link>{" "}

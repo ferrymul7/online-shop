@@ -3,7 +3,11 @@ import Image from "next/image";
 import { testimonials } from "@/lib/site-content";
 import styles from "../content.module.css";
 
-export const metadata: Metadata = { title: "Testimonials", description: testimonials.subheading };
+export const metadata: Metadata = {
+  title: "Customer Testimonials",
+  description: "Kind words from Seven Petals customers about Heny Ade Wiharti’s handcrafted bouquets and arrangements in Singapore.",
+  alternates: { canonical: "/testimonials" },
+};
 
 export default function TestimonialsPage() {
   return (
