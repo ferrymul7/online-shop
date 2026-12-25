@@ -15,6 +15,8 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.brand}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/site/seven-petals-logo.svg" alt="" width={48} height={48} className={styles.brandLogo} />
           Seven Petals
         </Link>
         <nav className={styles.nav} aria-label="Main">
