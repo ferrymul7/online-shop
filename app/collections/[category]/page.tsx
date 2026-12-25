@@ -70,7 +70,7 @@ export default async function CollectionPage(props: PageProps<"/collections/[cat
       )}
       <section className={styles.infoPanel}>
         <h2>Ordering from Seven Petals</h2>
-        <p>Please preorder at least 2 days ahead. Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace; islandwide delivery is quoted on WhatsApp. Self-collection in East Coast, by appointment, receives S$5–10 off depending on location. A personalised card message is free.</p>
+        <p>Please preorder at least 2 days ahead. Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace; islandwide delivery is quoted on WhatsApp. Self-collection in East Coast, by appointment, receives S$5–10 off depending on item. A personalised card message is free.</p>
       </section>
     </main>
   );

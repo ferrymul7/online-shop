@@ -121,7 +121,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               <li>Please preorder at least 2 days ahead; urgent requests by WhatsApp if flowers are available.</li>
               <li>Free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace.</li>
               <li>Islandwide delivery outside these areas is quoted on WhatsApp; delivery time is arranged individually.</li>
-              <li>Self-collection in East Coast, by appointment, receives S$5–10 off depending on location.</li>
+              <li>Self-collection in East Coast, by appointment, receives S$5–10 off depending on item.</li>
               <li>A personalised card message is free.</li>
               <li>Seasonal blooms may vary slightly from the photo; the colour palette, style and feeling will be honoured.</li>
               <li>PayNow, PayLah and PayPal accepted after we confirm your details and before delivery.</li>

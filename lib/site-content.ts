@@ -52,7 +52,7 @@ export const about = {
     },
     {
       title: "Delivery and collection",
-      body: "We offer free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace. Islandwide delivery is available outside these areas, with the fee quoted on WhatsApp, and delivery time is arranged individually. Self-collection is in East Coast, by appointment, with S$5–10 off depending on location.",
+      body: "We offer free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace. Islandwide delivery is available outside these areas, with the fee quoted on WhatsApp, and delivery time is arranged individually. Self-collection is in East Coast, by appointment, with S$5–10 off depending on item.",
     },
   ],
   closing: "Thank you for supporting a small, home-based florist. When you order from Seven Petals, you are not buying from a production line — you are entrusting your message to our florist’s hands. She will craft it from the heart and with love.",
@@ -108,7 +108,7 @@ export const faq = {
     { q: "Can I include a personalised card message?", a: ["Yes, a personalised card message is free. Add your message when ordering, or WhatsApp or email it to us with your order reference. Please check spelling carefully, as we will copy your message as provided."] },
     { q: "Where do you offer free flower delivery?", a: ["We offer free delivery to East Coast, Marine Parade, Siglap, Eunos and Marine Terrace. Islandwide delivery is available outside these areas, with the delivery fee quoted on WhatsApp."] },
     { q: "When will my flowers be delivered?", a: ["Delivery time is arranged individually on WhatsApp. We will confirm the delivery date and timing with you before payment."] },
-    { q: "Do you offer a self-collection discount?", a: ["Yes. Self-collection in East Coast, by appointment, receives S$5–10 off depending on location. Please arrange a collection time with us in advance so we can prepare your flowers freshly."] },
+    { q: "Do you offer a self-collection discount?", a: ["Yes. Self-collection in East Coast, by appointment, receives S$5–10 off depending on item. Please arrange a collection time with us in advance so we can prepare your flowers freshly."] },
     { q: "What if the recipient is not home?", a: ["Please ensure the recipient’s name, address and mobile number are correct. If the recipient is not home, we will contact the recipient and you to arrange the best next step. Fresh flowers should not be left in heat for long."] },
     { q: "Do you deliver to hospitals, churches, funeral homes and event venues?", a: ["Yes, subject to venue rules and timing. Please WhatsApp us with the venue, recipient or event details, delivery timing and contact person, and we will advise on availability and any delivery fee outside our free-delivery areas."] },
     { q: "What payment methods do you accept?", a: ["We accept PayNow, PayLah and PayPal. Please pay after we confirm your order details and before delivery."] },

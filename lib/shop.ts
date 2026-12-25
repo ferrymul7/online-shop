@@ -22,7 +22,7 @@ export const PREORDER_TEXT = "Please preorder at least 2 days ahead";
 export const DELIVERY_SUMMARY =
   `Free delivery to ${FREE_DELIVERY_TEXT}. Islandwide delivery is available outside these areas, with the fee quoted on WhatsApp. Delivery time is arranged individually on WhatsApp.`;
 export const SELF_COLLECTION_TEXT =
-  "Self-collection is in East Coast, by appointment, with S$5–10 off depending on location.";
+  "Self-collection is in East Coast, by appointment, with S$5–10 off depending on item.";
 
 export const PAYMENT_NOTE =
   "PayNow, PayLah and PayPal are accepted. Please pay after we confirm your order details and before delivery.";
