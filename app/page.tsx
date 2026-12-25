@@ -44,12 +44,12 @@ export default async function Home() {
           <div className={content.ctaRow}>
             <a href="#bouquets" className={content.button}>Shop bouquets</a>
             <a
-              href={whatsappUrl("Hi Heny, I would like to order a bespoke bouquet from Seven Petals.")}
+              href={whatsappUrl("Hi Seven Petals, I would like to order a bespoke bouquet from Seven Petals.")}
               className={content.secondaryButton}
               target="_blank"
               rel="noopener noreferrer"
             >
-              WhatsApp Heny
+              WhatsApp us
             </a>
           </div>
           <p className={content.smallNote}>Please preorder at least 2 days ahead. For urgent requests, WhatsApp us; we may be able to help if flowers are available.</p>
@@ -75,7 +75,7 @@ export default async function Home() {
       <main className={styles.main} id="bouquets">
         <h2 className={styles.sectionTitle}>Our bouquets, handcrafted to order</h2>
         <p className={styles.sectionIntro}>
-          Choose a design you love, tell us the occasion and your card message, and Heny will recreate it personally with the freshest seasonal flowers available.
+          Choose a design you love, tell us the occasion and your card message, and our florist will recreate it personally with the freshest seasonal flowers available.
         </p>
         {products.length === 0 ? (
           <p>New bouquets are on their way. Please check back soon.</p>
@@ -118,10 +118,10 @@ export default async function Home() {
         <div className={content.bandInner}>
           <div>
             <p className={content.eyebrow}>Meet your florist</p>
-            <h2>Meet Heny, the hands and heart behind Seven Petals</h2>
+            <h2>Meet the hands and heart behind Seven Petals</h2>
             <p>{about.home}</p>
             <p style={{ marginTop: "0.75rem" }}>
-              <Link href="/about-us" className={content.linkish}>Read Heny’s story</Link>
+              <Link href="/about-us" className={content.linkish}>Read our story</Link>
             </p>
           </div>
           <div>

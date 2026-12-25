@@ -5,7 +5,7 @@ import styles from "../content.module.css";
 
 export const metadata: Metadata = {
   title: "Customer Testimonials",
-  description: "Kind words from Seven Petals customers about Heny Ade Wiharti’s handcrafted bouquets and arrangements in Singapore.",
+  description: "Kind words from Seven Petals customers about our owner-florist’s handcrafted bouquets and arrangements in Singapore.",
   alternates: { canonical: "/testimonials" },
 };
 
