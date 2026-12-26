@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
+import { HolidayNotice } from "@/components/HolidayNotice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -72,6 +73,17 @@ const floristJsonLd = {
       closes: "17:00",
     },
   ],
+  // Closed New Year's Day 2027 (00:00–00:00 is the closed convention).
+  // Date-scoped, so it is harmless once the day has passed.
+  specialOpeningHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      validFrom: "2027-01-01",
+      validThrough: "2027-01-01",
+      opens: "00:00",
+      closes: "00:00",
+    },
+  ],
   makesOffer: [
     { "@type": "Offer", itemOffered: { "@type": "Service", name: "Handcrafted bouquets" } },
     { "@type": "Offer", itemOffered: { "@type": "Service", name: "Flower delivery in east Singapore" } },
@@ -90,6 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <Analytics />
         <SiteHeader />
+        <HolidayNotice />
         {children}
         <SiteFooter />
       </body>
