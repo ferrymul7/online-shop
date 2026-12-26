@@ -9,7 +9,8 @@ export const SITE_URL = "https://www.sevenpetals.shop";
 export const INSTAGRAM_URL = "https://www.instagram.com/seven_petals.sg";
 export const INSTAGRAM_HANDLE = "@seven_petals.sg";
 
-export const OPENING_HOURS = "Monday–Saturday, 9am–5pm";
+export const OPENING_HOURS =
+  "Monday–Saturday, 9am–5pm; closed on Sundays and Singapore public holidays";
 export const FREE_DELIVERY_AREAS = [
   "East Coast",
   "Marine Parade",

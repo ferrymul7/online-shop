@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { HolidayNotice } from "@/components/HolidayNotice";
+import { PUBLIC_HOLIDAYS_2027 } from "@/lib/holiday-notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -73,17 +74,16 @@ const floristJsonLd = {
       closes: "17:00",
     },
   ],
-  // Closed New Year's Day 2027 (00:00–00:00 is the closed convention).
-  // Date-scoped, so it is harmless once the day has passed.
-  specialOpeningHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      validFrom: "2027-01-01",
-      validThrough: "2027-01-01",
-      opens: "00:00",
-      closes: "00:00",
-    },
-  ],
+  // Closed on all Singapore public holidays in 2027 (00:00–00:00 is the
+  // closed convention). Date-scoped, so each entry is harmless once the
+  // day has passed. Update lib/holiday-notice.ts when MOM gazettes 2028.
+  specialOpeningHoursSpecification: PUBLIC_HOLIDAYS_2027.map((holiday) => ({
+    "@type": "OpeningHoursSpecification",
+    validFrom: holiday.date,
+    validThrough: holiday.date,
+    opens: "00:00",
+    closes: "00:00",
+  })),
   makesOffer: [
     { "@type": "Offer", itemOffered: { "@type": "Service", name: "Handcrafted bouquets" } },
     { "@type": "Offer", itemOffered: { "@type": "Service", name: "Flower delivery in east Singapore" } },
