@@ -99,7 +99,7 @@ export const testimonials: { heading: string; subheading: string; items: Testimo
 export const faq = {
   heading: "Delivery & ordering FAQ",
   subheading: "Frequently asked questions",
-  intro: "Everything you need to know about ordering handcrafted flowers from Seven Petals. If you cannot find your answer, WhatsApp us at +65 8879 7768 during our office hours, Monday–Saturday 9am–5pm, and we will reply as soon as we can.",
+  intro: "Everything you need to know about ordering handcrafted flowers from Seven Petals. If you cannot find your answer, WhatsApp us at +65 8879 7768 during our office hours, Monday–Saturday 9am–5pm (closed on Sundays and Singapore public holidays), and we will reply as soon as we can.",
   items: [
     { q: "How do I order flowers from Seven Petals?", a: ["Choose a bouquet on our website and place your order, or WhatsApp us at +65 8879 7768 with your occasion, preferred colours, budget, delivery or collection date and area. We will confirm the details, card message and payment before our florist handcrafts your arrangement."] },
     { q: "How much notice do you need?", a: ["Please preorder at least 2 days ahead, as every arrangement is handcrafted personally by our owner-florist and flowers are sourced for your order. For urgent requests, WhatsApp us; we may be able to help if flowers are available. Bulk orders need at least 2 weeks’ notice. Wedding and event flowers are quoted case by case; please enquire 1 month ahead."] },
@@ -119,7 +119,7 @@ export const faq = {
     { q: "How do I care for fresh flowers in Singapore’s weather?", a: ["Keep flowers away from direct sunlight, heat and air-conditioning vents. If arranged in water, top up daily and trim stems at an angle every two days. Remove wilting blooms promptly so the rest last longer. Preserved arrangements should be kept dry and dusted gently."] },
     { q: "What if my flowers arrive damaged or wilted?", a: ["Because flowers are perishable and made to order, we do not offer refunds for change of mind. If quality is not right, please contact us promptly on WhatsApp with clear photos so we can review what happened fairly."] },
     { q: "Can I cancel or reschedule?", a: ["As flowers are sourced and handcrafted for your order, please contact us as early as possible if you need to cancel or reschedule. We handle requests case by case, depending on timing and whether flowers have already been sourced or prepared. Peak-season terms will be confirmed before payment."] },
-    { q: "How quickly will you reply?", a: ["During our office hours, Monday–Saturday 9am–5pm, we will reply as soon as we can. WhatsApp +65 8879 7768 is fastest for urgent requests. You can also email seven_petals@outlook.com or message @seven_petals.sg on Instagram."] },
+    { q: "How quickly will you reply?", a: ["During our office hours, Monday–Saturday 9am–5pm, we will reply as soon as we can. We are closed on Sundays and Singapore public holidays. WhatsApp +65 8879 7768 is fastest for urgent requests. You can also email seven_petals@outlook.com or message @seven_petals.sg on Instagram."] },
   ] as { q: string; a: string[]; steps?: string[] }[],
   outro: "Can’t find your question?",
 };
